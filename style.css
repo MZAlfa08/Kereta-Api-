@@ -78,4 +78,3 @@ h2{margin:0;font-size:clamp(26px,5vw,44px);text-shadow:0 3px 0 rgba(0,0,0,.4)}
 
 /* performa: HUD dipisah dari layout halaman, canvas dipromosikan ke layer GPU sendiri */
 #hud,#ctl{contain:layout style}
-#c{transform:translateZ(0)}
