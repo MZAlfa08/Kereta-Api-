@@ -1,4 +1,4 @@
-const $=id=>document.getElementById(id),cv=$('c'),XM=cv.getContext('2d',{alpha:false});let x=XM,OFFC=null,OFX=null,LIMX=null,HXV=null,WARM=0,HC=Object.create(null),QCAP=1.5,QMIN=1,LNC=0,slowN=0,QL=0,QLt=0,QLfl=0,QLup=-999,fastN=0,LQF=0,UEFF=0,QLV=[{cap:2.5,os:2.5,lq:0},{cap:2.25,os:2.25,lq:1},{cap:2,os:2,lq:1},{cap:1.75,os:1.75,lq:1}];
+const $=id=>document.getElementById(id),cv=$('c'),XM=cv.getContext('2d',{alpha:false});let x=XM,OFFC=null,OFX=null,LIMX=null,HXV=null,WARM=0,HC=Object.create(null),QCAP=1.5,QMIN=1,LNC=0,slowN=0,QL=0,QLt=0,QLfl=0,QLup=-999,fastN=0,LQF=0,UEFF=0,QLV=[{cap:2.5,os:2.5,lq:0},{cap:2,os:2,lq:1},{cap:1.5,os:1.5,lq:1},{cap:1.25,os:1.25,lq:1}];
 let HXF=.8;const SP=1100,TSC=1.18,LANEY=30,WLEN=130,
 TSTY=[{h:['#8fb56c','#5f8c49','#3a5834'],b:['#2e7d32','#3f9a3f'],bd:'#0d47a1',lamp:'#ffe9a8'},
  {h:['#7fae8c','#4f8a63','#2f5a45'],b:['#2f6f4a','#4c9a6a'],bd:'#1b5e20',lamp:'#ffe9a8'},
@@ -118,7 +118,7 @@ const STD=8000; /* jarak antar stasiun (meter) */
 let EVP=false,EVR=null;
 function more(r,n){const t=effT(TR[S.sel]),sc=Math.max(1,t.v/200),L=[90,120,160,200,250,300,350].map(lq);
  for(let k=0;k<n;k++){const i=r.st.length,p=r.st[i-1],mx=Math.min(1+Math.floor(i/3),6),pk=()=>L[Math.floor(Math.random()*(mx+1))],b=p.x+STD,a=p.x+SP+40;
-  r.st.push({x:b,nm:MD().st[i%MD().st.length],done:0,sty:Math.random()*5|0,pal:Math.random()*5|0,ln:(EVP=i>=1&&Math.random()<.5)?0:(Math.random()*4|0),evp:EVP,wx:b-560,ex:b+SP+350});
+  r.st.push({x:b,nm:MD().st[i%MD().st.length],done:0,sty:Math.random()*5|0,pal:Math.random()*5|0,ln:(EVP=i>=1&&Math.random()<.5)?0:(Math.random()*2|0),evp:EVP,wx:b-560,ex:b+SP+350});
   /* rambu batas kecepatan: diurutkan menurut posisi (limAt memakai yang terakhir di array) */
   const sg=[{x:a,l:pk()},{x:a+(b-a)*.35,l:pk()},{x:b-1000*sc,l:lq(120)},{x:b-550,l:lq(100)},{x:b-300,l:lq(90)}];
   for(const fr of[.15,.5,.65,.8]){const xx=a+(b-a)*fr;if(xx<b-1000*sc-250)sg.push({x:xx,l:pk()})}
@@ -663,10 +663,10 @@ function detail(c,ty,xl,xr,gy,k,t,ng,fr){
 function mkc(w,h,s){s=s||DPRv;const c=document.createElement('canvas');c.width=Math.ceil(w*s);c.height=Math.ceil(h*s);const q=c.getContext('2d');q.scale(s,s);return[c,q]}
 /* kereta digambar sekali ke sprite, lalu ditempel tiap frame (roda tetap berputar) */
 /* sprite digambar minimal 2x (maks 3x) resolusi layar asli, lalu diperkecil halus saat ditempel => tepi tajam walau grafis otomatis turun */
-const SSF=()=>Math.max(DPRv,Math.min(3,Math.max(2,window.devicePixelRatio||1)));
-function sprGet(t,k,ng){const SS=SSF(),key=TR.indexOf(t)+(S.cons&&S.cons[TR.indexOf(t)]||'')+(dtOn(t)?'D':'')+'|'+k.toFixed(3)+'|'+ng+'|'+DPRv+'|'+SS,tl=trLen(t)*k,pad=40*k,w=tl+pad+8*k,h=70*k;let s=SPR[key];
+const SSF=()=>Math.min(3,Math.max(2,window.devicePixelRatio||1)); /* tetap: sprite tidak dibangun ulang ketika grafis otomatis naik/turun */
+function sprGet(t,k,ng){const SS=SSF(),key=TR.indexOf(t)+(S.cons&&S.cons[TR.indexOf(t)]||'')+(dtOn(t)?'D':'')+'|'+k.toFixed(3)+'|'+ng+'|'+SS,tl=trLen(t)*k,pad=40*k,w=tl+pad+8*k,h=70*k;let s=SPR[key];
  if(s){delete SPR[key];SPR[key]=s}
- if(!s){{const ks=Object.keys(SPR);if(ks.length>22)delete SPR[ks[0]]}const[cv2,q]=mkc(w,h,SS);REC=[];MIR=0;drawTrain0(q,t,w-pad,h-4*k,k,ng);trShine(q,w,h,k,ng);trFinish(cv2,q,SS);s=SPR[key]={cv:cv2,wl:REC,ss:SS};REC=null;MIR=0}
+ if(!s){{const ks=Object.keys(SPR);if(ks.length>22)delete SPR[ks[0]]}const[cv2,q]=mkc(w,h,SS);REC=[];MIR=0;drawTrain0(q,t,w-pad,h-4*k,k,ng);trShine(q,w,h,k,ng);trFinish(cv2,q,SS,(h-4*k)*SS);s=SPR[key]={cv:cv2,wl:REC,ss:SS};REC=null;MIR=0}
  return{s,w,h,pad,tl}}
 function warmSpr(i){const t=TR[i];if(!t||t.k=='steam'||!UEFF)return;const f=()=>{try{sprGet(t,UEFF*.92*TSC,TD()==2)}catch(e){}};window.requestIdleCallback?requestIdleCallback(f,{timeout:500}):setTimeout(f,120)}
 function drawTrain(c,t,hx,gy,k,ng){
@@ -683,10 +683,11 @@ function trShine(q,w,h,k,ng){const g0=ng?.45:1,yb=h-12*k,yt=h-68*k;q.save();q.gl
  for(let X=18*k;X<w;X+=96*k){const sg=q.createLinearGradient(X,0,X+16*k,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(.5,'rgba(255,255,255,'+.17*g0+')');sg.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=sg;q.beginPath();q.moveTo(X+10*k,yt);q.lineTo(X+26*k,yt);q.lineTo(X+6*k,yb);q.lineTo(X-10*k,yb);q.closePath();q.fill()}
  q.restore()}
 /* penajam sprite (sekali saat sprite dibuat): kontras & warna dinaikkan sedikit + garis tepi tipis gelap di sekeliling siluet kereta supaya bentuk lokomotif/gerbong tegas */
-function trFinish(cv2,q,ss){try{const W2=cv2.width,H2=cv2.height,a=document.createElement('canvas');a.width=W2;a.height=H2;const aq=a.getContext('2d');aq.drawImage(cv2,0,0);
+function trFinish(cv2,q,ss,gyPx){try{const W2=cv2.width,H2=cv2.height,a=document.createElement('canvas');a.width=W2;a.height=H2;const aq=a.getContext('2d');aq.drawImage(cv2,0,0);
  q.save();q.setTransform(1,0,0,1,0,0);
  if('filter' in q){q.globalCompositeOperation='copy';q.filter='contrast(1.1) saturate(1.1)';q.drawImage(a,0,0);q.filter='none'}
- {const id=aq.getImageData(0,0,W2,H2),dd=id.data;for(let i=0;i<dd.length;i+=4){if(dd[i+3]>170){dd[i]=10;dd[i+1]=15;dd[i+2]=28;dd[i+3]=255}else dd[i+3]=0}aq.putImageData(id,0,0)} /* siluet hanya dari badan padat (bayangan lembut tidak ikut) */
+ aq.globalCompositeOperation='source-in';aq.fillStyle='#0a0f1c';aq.fillRect(0,0,W2,H2); /* siluet gelap (tanpa membaca piksel) */
+ q.beginPath();q.rect(0,0,W2,Math.min(H2,gyPx+1));q.clip(); /* hanya di atas garis tanah: bayangan lembut di bawah kereta tidak ikut diberi garis tepi */
  q.globalCompositeOperation='destination-over';q.globalAlpha=.75;const r=Math.max(1,Math.round(ss*.5));
  for(const d of[[-r,0],[r,0],[0,-r],[0,r],[-r,-r],[r,-r],[-r,r],[r,r]])q.drawImage(a,d[0],d[1]);
  q.restore()}catch(e){}}
@@ -878,7 +879,8 @@ function fgGrass(gy,cam){const g=x.createLinearGradient(0,H-60*u,0,H);g.addColor
  x.lineWidth=1.6*u;for(let c=0;c<2;c++){x.strokeStyle=c?'#2e7d32':'#4caf50';x.beginPath();for(let i=c;i<60;i+=2){const X=(((hs(i)*W*3-cam*1.3)%W)+W)%W,h=(12+hs(i+4)*24)*u,l=(hs(i+8)-.5)*10*u;x.moveTo(X,H+2);x.quadraticCurveTo(X+l*.4,H-h*.6,X+l,H-h)}x.stroke()}}
 let BG,GR,VG,CL,BP,BPAT,FOGG;
 const CKS=()=>W+'|'+H+'|'+TD()+'|'+S.map;
-function buildCaches(){ck=CKS();SPR={};const gy=H*.72,td=TD(),sk=SK[td].slice();if(td==0&&MD().sky){sk[0]=MD().sky[0];sk[1]=MD().sky[1]}let q,g;
+function buildCaches(){ck=CKS(); /* sprite kereta TIDAK dibuang: resolusinya tetap & kuncinya sudah memuat skala/malam, jadi tidak perlu dibangun ulang tiap grafis berganti */
+const gy=H*.72,td=TD(),sk=SK[td].slice();if(td==0&&MD().sky){sk[0]=MD().sky[0];sk[1]=MD().sky[1]}let q,g;
  [BG,q]=mkc(W,gy+2);g=q.createLinearGradient(0,0,0,gy);g.addColorStop(0,sk[0]);g.addColorStop(.55,sk[1]);g.addColorStop(1,sk[2]);q.fillStyle=g;q.fillRect(0,0,W,gy+2);
  const sx=W*.78,sy=gy*(td==1?.62:.27);g=q.createRadialGradient(sx,sy,0,sx,sy,170*u);g.addColorStop(0,td==2?'rgba(200,210,255,.35)':'rgba(255,240,170,.8)');g.addColorStop(1,'rgba(255,240,170,0)');q.fillStyle=g;q.fillRect(sx-180*u,sy-180*u,360*u,360*u);
  if(td<2){q.save();q.translate(sx,sy);for(let i=0;i<7;i++){q.rotate(.9);const rr=q.createLinearGradient(0,0,330*u,0);rr.addColorStop(0,'rgba(255,245,190,.16)');rr.addColorStop(1,'rgba(255,245,190,0)');q.fillStyle=rr;q.beginPath();q.moveTo(0,0);q.lineTo(330*u,-26*u);q.lineTo(330*u,26*u);q.fill()}q.restore()}
@@ -902,10 +904,17 @@ function beginShear(){OSC=Math.min(DPRv,QLV[QL].os);const ow=Math.ceil(cv.width*
 function endShear(cam,P,Ec){Ec=Ec||0;x=XM;const d=DPRv,cw=cv.width,ch=cv.height,r=OSC/d;
  x.setTransform(d,0,0,d,0,0);x.fillStyle='#2a2017';x.fillRect(0,H-110*u,W,110*u+2);
  const y0=Math.max(0,Math.floor((H*.72-240*u)*d)),hh=ch-y0,N=Math.max(8,Math.ceil(W/64));
- /* kontur = rangkaian segmen miring yang saling menyambung (tanpa anak tangga, tanpa pembulatan) */
- const off=px=>-(hillH((px/d+cam)/P)-Ec)*u*d;let sx0=0,o0=off(0);
- for(let i=1;i<=N;i++){const sx1=i==N?cw:Math.round(i*cw/N),w=sx1-sx0;if(w<=0)continue;const o1=off(sx1),m=(o1-o0)/w;
-  x.setTransform(1,m,0,1,0,o0-m*sx0);x.drawImage(OFFC,sx0*r,y0*r,w*r,hh*r,sx0,y0,w,hh);sx0=sx1;o0=o1}
+ /* kontur = rangkaian segmen miring yang saling menyambung (tanpa anak tangga). Irisan yang masih segaris digabung jadi satu tempelan:
+    jauh lebih sedikit drawImage per frame, dan bagian datar ditempel tanpa pergeseran sub-piksel sehingga stasiun tidak lembek/buram */
+ const off=px=>-(hillH((px/d+cam)/P)-Ec)*u*d,X=[0],O=[off(0)];
+ for(let i=1;i<=N;i++){const sx=i==N?cw:Math.round(i*cw/N);X.push(sx);O.push(off(sx))}
+ let a=0;
+ while(a<N){let b=a+1;
+  while(b<N){const m2=(O[b+1]-O[a])/(X[b+1]-X[a]);let ok=true;for(let j=a+1;j<=b+1;j++)if(Math.abs(O[a]+m2*(X[j]-X[a])-O[j])>.3){ok=false;break}if(!ok)break;b++}
+  const sx0=X[a],w=X[b]-sx0;if(w>0){let m=(O[b]-O[a])/w,o0=O[a];
+   if(Math.abs(m)<.0006){m=0;o0=Math.round((O[a]+O[b])/2)}
+   x.setTransform(1,m,0,1,0,o0-m*sx0);x.drawImage(OFFC,sx0*r,y0*r,w*r,hh*r,sx0,y0,w,hh)}
+  a=b}
  x.setTransform(d,0,0,d,0,0)}
 /* kamera menyesuaikan panjang kereta: ekor kereta berhenti tepat di sisi kanan tuas REM (tidak lewat) */
 function camScale(){const hx=W*HXF,tl=trLw(TR[S.sel])*u;if(LIMX==null&&WARM%20==0){const e=document.getElementById('lb');if(e){const r=e.getBoundingClientRect();if(r.width>0)LIMX=r.right+10}}
@@ -1323,8 +1332,10 @@ function departCue(){doorBeep(5)}
 function goHorn(){autoHorn(hornFor(S.sel),700)}
 
 /* loop */
-let last=0,dtA=.0167,hiN=0;
+let last=0,dtA=.0167,hiN=0,lastRaf=0,rafI=16.7,rafK=0;
 function loop(ts){
+ /* layar refresh tinggi (>=105 Hz) dibatasi ~60 fps agar tidak bolak-balik 60-120 fps (penyebab patah-patah & panas) */
+ {const di=ts-lastRaf;lastRaf=ts;if(di>0&&di<50)rafI+=(di-rafI)*.1;if(rafI<9.6){const n=Math.max(2,Math.round(1000/60/rafI));if(++rafK<n){requestAnimationFrame(loop);return}}rafK=0} /* gambar tiap n-frame layar: irama rata (120Hz->60, 144Hz->72, 240Hz->60) */
  const raw=Math.min(.05,Math.max(.001,(ts-last)/1000||.0167));last=ts;
  /* waktu frame dihaluskan ke rata-rata (jitter vsync dibuang), lonjakan besar dipakai apa adanya agar gerak tetap akurat */
  dtA+=(raw-dtA)*.08;const dt=Math.abs(raw-dtA)<dtA*.45?dtA:raw;dtS=dt;
@@ -1333,7 +1344,7 @@ function loop(ts){
  else if(G.m!='pause'){
   if((S.gq|0)==0){if(dtA>.026)slowN++;else slowN=Math.max(0,slowN-1);fastN=dtA<.0185?fastN+1:0;
   /* turun 1 tingkat bila terus berat; naik lagi bila lancar 15 dtk (tidak bolak-balik: bila turun lagi <40 dtk setelah naik, tingkat itu dikunci) */
-  if(slowN>70&&QL<3){slowN=0;fastN=0;if(tm-QLup<40)QLfl=QL+1;QL++;ck='';rs()}
+  if(slowN>45&&QL<3){const jmp=dtA>.04?2:1;slowN=0;fastN=0;if(tm-QLup<40)QLfl=Math.min(3,QL+jmp);QL=Math.min(3,QL+jmp);ck='';rs()} /* sangat berat (<25 fps): lompat 2 tingkat sekaligus agar tidak macet berulang kali */
   else if(fastN>900&&QL>QLfl){fastN=0;slowN=0;QLup=tm;QL--;ck='';rs()}}
  }
  requestAnimationFrame(loop)}
