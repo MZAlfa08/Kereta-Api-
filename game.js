@@ -1,4 +1,4 @@
-const $=id=>document.getElementById(id),cv=$('c'),XM=cv.getContext('2d',{alpha:false});let x=XM,OFFC=null,OFX=null,LIMX=null,HXV=null,WARM=0,HC=Object.create(null),QCAP=1.5,QMIN=1,LNC=0,slowN=0,QL=0,QLt=0,QLfl=0,QLup=-999,fastN=0,LQF=0,UEFF=0,QLV=[{cap:2.5,os:2.5,lq:0},{cap:2,os:2,lq:1},{cap:1.5,os:1.5,lq:1},{cap:1.25,os:1.25,lq:1}];
+const $=id=>document.getElementById(id),cv=$('c'),XM=cv.getContext('2d',{alpha:false});let x=XM,OFFC=null,OFX=null,LIMX=null,HXV=null,WARM=0,HC=Object.create(null),QCAP=1.5,QMIN=1,LNC=0,slowN=0,QL=0,QLt=0,QLfl=0,QLup=-999,fastN=0,LQF=0,UEFF=0,QLV=[{cap:2.5,os:2.5,lq:0},{cap:2.25,os:2.25,lq:1},{cap:2,os:2,lq:1},{cap:1.75,os:1.75,lq:1}];
 let HXF=.8;const SP=1100,TSC=1.18,LANEY=30,WLEN=130,
 TSTY=[{h:['#8fb56c','#5f8c49','#3a5834'],b:['#2e7d32','#3f9a3f'],bd:'#0d47a1',lamp:'#ffe9a8'},
  {h:['#7fae8c','#4f8a63','#2f5a45'],b:['#2f6f4a','#4c9a6a'],bd:'#1b5e20',lamp:'#ffe9a8'},
@@ -277,11 +277,13 @@ function carsOf(t){if(t.pv)return t.cars;const i=TR.indexOf(t),c=S.cons&&S.cons[
 /* pelebaran badan lokomotif & gerbong (1 = ukuran asli); lokomotif uap tidak dilebarkan */
 const STRF=2,fo=ty=>ty=='uap'||ty=='tdr'?1:ty=='cc'?2.2:STRF;let STX=0,STF=1,BDK=0; /* BDK=1: bogie gelap (CC 203 / CC 206 sesuai gambar) */
 const trLen=t=>carsOf(t).reduce((s,c)=>s+LEN[c]*fo(c)+3,0);
+/* kanvas pratinjau (toko / ganti gerbong) dibuat sesuai kerapatan piksel layar (2x-3x), bukan 270x76 yang lalu diperbesar browser => tidak buram */
+function hiCv(d){const e=d.querySelector('canvas'),r=Math.min(3,Math.max(2,window.devicePixelRatio||1));e.width=Math.round(270*r);e.height=Math.round(76*r);const c=e.getContext('2d');c.scale(r,r);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';return c}
 function atSt(){return G.r.st.some(s=>G.pos>=s.x+5&&G.pos<=s.x+SP+20)}
 function canSwap(){const t=TR[S.sel];return G.m=='play'&&(t.k=='loco'||t.k=='steam')&&G.v<.5&&atSt()}
 function openSwap(){if(!canSwap()){toast('Berhenti di stasiun dulu (hanya lokomotif berasap)');return}G.m='swap';hornOff();const t=TR[S.sel],gg=$('gg');gg.innerHTML='';
  SHOPORD().filter(cw).forEach(id=>{const d=document.createElement('div');d.className='cd';d.innerHTML='<canvas width="270" height="76"></canvas><b>'+CN[id]+'</b><small>'+(S.cons[S.sel]==id?'Sedang dipakai':CD[id])+'</small><button class="b sm bl">PILIH</button>';
-  const c=d.querySelector('canvas').getContext('2d'),t2=Object.assign({},t,{pv:1,cars:t.k=='steam'?['uap','tdr',...CONS[id].slice(1)]:['cc',...CONS[id]]});
+  const c=hiCv(d),t2=Object.assign({},t,{pv:1,cars:t.k=='steam'?['uap','tdr',...CONS[id].slice(1)]:['cc',...CONS[id]]});
   c.fillStyle='#8d7b68';c.fillRect(0,68,270,8);c.fillStyle='#cfd8dc';c.fillRect(0,66,270,2);drawTrain(c,t2,236,66,Math.min(.55,235/trLen(t2)),0);
   d.querySelector('button').onclick=()=>{S.cons[S.sel]=id;sv();G.m='play';G.dw=Math.max(G.dw,2);show(null);toast('Gerbong diganti: '+CN[id])};gg.appendChild(d)});show('swap')}
 function sh(h,a){const n=parseInt(h.slice(1),16),f=a<0?0:255,p=Math.abs(a),m=v=>Math.round(v+(f-v)*p);return`rgb(${m(n>>16)},${m(n>>8&255)},${m(n&255)})`}
@@ -660,24 +662,34 @@ function detail(c,ty,xl,xr,gy,k,t,ng,fr){
  if(fr){const p={ec:[xr-3*k,gy-14*k],cc:[xr-1.5*k,gy-21*k],bh:[xr+27*k,gy-17*k]}[ty];if(p){const g=c.createRadialGradient(p[0],p[1],0,p[0],p[1],9*k);g.addColorStop(0,'rgba(255,245,170,.6)');g.addColorStop(1,'rgba(255,245,170,0)');c.fillStyle=g;c.beginPath();c.arc(p[0],p[1],9*k,0,7);c.fill()}}}
 function mkc(w,h,s){s=s||DPRv;const c=document.createElement('canvas');c.width=Math.ceil(w*s);c.height=Math.ceil(h*s);const q=c.getContext('2d');q.scale(s,s);return[c,q]}
 /* kereta digambar sekali ke sprite, lalu ditempel tiap frame (roda tetap berputar) */
-function sprGet(t,k,ng){const key=TR.indexOf(t)+(S.cons&&S.cons[TR.indexOf(t)]||'')+(dtOn(t)?'D':'')+'|'+k.toFixed(3)+'|'+ng+'|'+DPRv,tl=trLen(t)*k,pad=40*k,w=tl+pad+8*k,h=70*k;let s=SPR[key];
+/* sprite digambar minimal 2x (maks 3x) resolusi layar asli, lalu diperkecil halus saat ditempel => tepi tajam walau grafis otomatis turun */
+const SSF=()=>Math.max(DPRv,Math.min(3,Math.max(2,window.devicePixelRatio||1)));
+function sprGet(t,k,ng){const SS=SSF(),key=TR.indexOf(t)+(S.cons&&S.cons[TR.indexOf(t)]||'')+(dtOn(t)?'D':'')+'|'+k.toFixed(3)+'|'+ng+'|'+DPRv+'|'+SS,tl=trLen(t)*k,pad=40*k,w=tl+pad+8*k,h=70*k;let s=SPR[key];
  if(s){delete SPR[key];SPR[key]=s}
- if(!s){{const ks=Object.keys(SPR);if(ks.length>22)delete SPR[ks[0]]}const[cv2,q]=mkc(w,h,DPRv);REC=[];MIR=0;drawTrain0(q,t,w-pad,h-4*k,k,ng);trShine(q,w,h,k,ng);s=SPR[key]={cv:cv2,wl:REC};REC=null;MIR=0}
+ if(!s){{const ks=Object.keys(SPR);if(ks.length>22)delete SPR[ks[0]]}const[cv2,q]=mkc(w,h,SS);REC=[];MIR=0;drawTrain0(q,t,w-pad,h-4*k,k,ng);trShine(q,w,h,k,ng);trFinish(cv2,q,SS);s=SPR[key]={cv:cv2,wl:REC,ss:SS};REC=null;MIR=0}
  return{s,w,h,pad,tl}}
 function warmSpr(i){const t=TR[i];if(!t||t.k=='steam'||!UEFF)return;const f=()=>{try{sprGet(t,UEFF*.92*TSC,TD()==2)}catch(e){}};window.requestIdleCallback?requestIdleCallback(f,{timeout:500}):setTimeout(f,120)}
 function drawTrain(c,t,hx,gy,k,ng){
  if(c!==x||t.k=='steam'){drawTrain0(c,t,hx,gy,k,ng);return}
- const{s,w,h,pad,tl}=sprGet(t,k,ng);
+ const{s,w,h,pad,tl}=sprGet(t,k,ng),dw=s.cv.width/s.ss,dh=s.cv.height/s.ss;
  const x0=Math.round((hx-(w-pad))*DPRv)/DPRv,y0=Math.round((gy-(h-4*k))*DPRv)/DPRv,ln=LNC&&c===x?q=>laneAtPos(G.pos-q/LNC)*LANEY*u:null;
- if(!ln||ln(0)==ln(tl)){const L0=ln?ln(0):0;c.drawImage(s.cv,x0,y0-L0,w,h);s.wl.forEach(p=>wheels(c,x0+p[0],gy-L0,k,p[1],p[2],p[3]))}
- else{const sc=s.cv.width/w,S=4;for(let sx=0;sx<w;sx+=S){const sw=Math.min(S,w-sx),L1=ln(hx-(x0+sx+sw/2));c.drawImage(s.cv,sx*sc,0,sw*sc,s.cv.height,x0+sx,y0-L1,sw+.6,h)}s.wl.forEach(p=>wheels(c,x0+p[0],gy-ln(hx-(x0+p[0])),k,p[1],p[2],p[3]))}}
+ if(!ln||ln(0)==ln(tl)){const L0=ln?ln(0):0;c.drawImage(s.cv,x0,y0-L0,dw,dh);s.wl.forEach(p=>wheels(c,x0+p[0],gy-L0,k,p[1],p[2],p[3]))}
+ else{const sc=s.ss,S=4;for(let sx=0;sx<dw;sx+=S){const sw=Math.min(S,dw-sx),L1=ln(hx-(x0+sx+sw/2));c.drawImage(s.cv,sx*sc,0,sw*sc,s.cv.height,x0+sx,y0-L1,sw+.6,dh)}s.wl.forEach(p=>wheels(c,x0+p[0],gy-ln(hx-(x0+p[0])),k,p[1],p[2],p[3]))}}
 /* bodi mengkilau: lapisan kilap hanya menempel pada piksel kereta (source-atop) sehingga bentuk tidak berubah */
 function trShine(q,w,h,k,ng){const g0=ng?.45:1,yb=h-12*k,yt=h-68*k;q.save();q.globalCompositeOperation='source-atop';
- let g=q.createLinearGradient(0,yt,0,yt+24*k);g.addColorStop(0,'rgba(255,255,255,'+.34*g0+')');g.addColorStop(.55,'rgba(255,255,255,'+.08*g0+')');g.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=g;q.fillRect(0,yt,w,24*k);
+ let g=q.createLinearGradient(0,yt,0,yt+24*k);g.addColorStop(0,'rgba(255,255,255,'+.2*g0+')');g.addColorStop(.55,'rgba(255,255,255,'+.08*g0+')');g.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=g;q.fillRect(0,yt,w,24*k);
  g=q.createLinearGradient(0,h-44*k,0,h-33*k);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,'+.13*g0+')');g.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=g;q.fillRect(0,h-44*k,w,11*k);
  g=q.createLinearGradient(0,yb-16*k,0,yb+8*k);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,'+.26+')');q.fillStyle=g;q.fillRect(0,yb-16*k,w,24*k);
  for(let X=18*k;X<w;X+=96*k){const sg=q.createLinearGradient(X,0,X+16*k,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(.5,'rgba(255,255,255,'+.17*g0+')');sg.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=sg;q.beginPath();q.moveTo(X+10*k,yt);q.lineTo(X+26*k,yt);q.lineTo(X+6*k,yb);q.lineTo(X-10*k,yb);q.closePath();q.fill()}
  q.restore()}
+/* penajam sprite (sekali saat sprite dibuat): kontras & warna dinaikkan sedikit + garis tepi tipis gelap di sekeliling siluet kereta supaya bentuk lokomotif/gerbong tegas */
+function trFinish(cv2,q,ss){try{const W2=cv2.width,H2=cv2.height,a=document.createElement('canvas');a.width=W2;a.height=H2;const aq=a.getContext('2d');aq.drawImage(cv2,0,0);
+ q.save();q.setTransform(1,0,0,1,0,0);
+ if('filter' in q){q.globalCompositeOperation='copy';q.filter='contrast(1.1) saturate(1.1)';q.drawImage(a,0,0);q.filter='none'}
+ {const id=aq.getImageData(0,0,W2,H2),dd=id.data;for(let i=0;i<dd.length;i+=4){if(dd[i+3]>170){dd[i]=10;dd[i+1]=15;dd[i+2]=28;dd[i+3]=255}else dd[i+3]=0}aq.putImageData(id,0,0)} /* siluet hanya dari badan padat (bayangan lembut tidak ikut) */
+ q.globalCompositeOperation='destination-over';q.globalAlpha=.75;const r=Math.max(1,Math.round(ss*.5));
+ for(const d of[[-r,0],[r,0],[0,-r],[0,r],[-r,-r],[r,-r],[-r,r],[r,r]])q.drawImage(a,d[0],d[1]);
+ q.restore()}catch(e){}}
 const RRf=CanvasRenderingContext2D.prototype.roundRect;
 function drawTrain0(...a){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};try{drawTrain1(...a)}finally{CanvasRenderingContext2D.prototype.roundRect=RRf}}
 /* tiap gerbong (bukan lokomotif) mendapat warna sendiri; tetangga selalu berbeda */
@@ -944,7 +956,7 @@ const bar=(l,f)=>`<div class="st"><span>${l}</span><i><u style="width:${Math.rou
 let ST=0;
 function shop(){$('sc2').textContent=S.coin;$('tb1').className='b sm '+(ST==0?'g':'bl');$('tb2').className='b sm '+(ST==1?'g':'bl');$('tb3').className='b sm '+(ST==2?'g':'bl');const g=$('grid');g.innerHTML='';
  const card=(t2,nm,sub,extra,bt0)=>{const d=document.createElement('div');d.className='cd';d.innerHTML='<canvas width="270" height="76"></canvas><b>'+nm+'</b><small>'+sub+'</small>'+extra+'<button class="b sm"></button>';
-  const c=d.querySelector('canvas').getContext('2d');c.fillStyle='#8d7b68';c.fillRect(0,68,270,8);c.fillStyle='#cfd8dc';c.fillRect(0,66,270,2);drawTrain(c,t2,262,66,Math.min(1.1,245/trLen(t2)),0);g.appendChild(d);return d.querySelector('button')};
+  const c=hiCv(d);c.fillStyle='#8d7b68';c.fillRect(0,68,270,8);c.fillStyle='#cfd8dc';c.fillRect(0,66,270,2);drawTrain(c,t2,262,66,Math.min(1.1,245/trLen(t2)),0);g.appendChild(d);return d.querySelector('button')};
  if(ST==0)TR.forEach((t,i)=>{const lo=t.k=='loco'||t.k=='steam',t2=lo?Object.assign({},t,{pv:1,cars:t.k=='steam'?['uap','tdr']:['cc']}):t,
    bt=card(t2,t.n,lo?(t.k=='steam'?'Lokomotif uap (dijual sendiri)':'Lokomotif '+t.lv.no.slice(0,6)+' (dijual sendiri)'):t.s,bar('Kecepatan',t.v/500)+bar('Akselerasi',t.a/4.5)+bar('Rem',t.b/5.75)+bar('Pendapatan',t.m/3)),o=S.own.includes(i);
   bt.textContent=o?(S.sel==i?'✔ DIPAKAI':'PILIH'):(S.coin>=t.p?'BELI 🪙'+t.p:'🔒 🪙'+t.p);bt.className='b sm '+(o?(S.sel==i?'g':'bl'):(S.coin>=t.p?'y':''));bt.disabled=!o&&S.coin<t.p;
