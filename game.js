@@ -1,5 +1,5 @@
-const $=id=>document.getElementById(id),cv=$('c'),XM=cv.getContext('2d',{alpha:false});let x=XM,OFFC=null,OFX=null,LIMX=null,HXV=null,WARM=0,HC=Object.create(null),QCAP=1.5,QMIN=1,LNC=0,slowN=0,QL=0,QLt=0,QLfl=0,QLup=-999,fastN=0,LQF=0,UEFF=0,QLV=[{cap:2,os:2,lq:0},{cap:1.5,os:1.25,lq:0},{cap:1.25,os:1,lq:1},{cap:1,os:1,lq:1}];
-let HXF=.8;const SP=720,TSC=1.18,LANEY=24,WLEN=90,
+const $=id=>document.getElementById(id),cv=$('c'),XM=cv.getContext('2d',{alpha:false});let x=XM,OFFC=null,OFX=null,LIMX=null,HXV=null,WARM=0,HC=Object.create(null),QCAP=1.5,QMIN=1,LNC=0,slowN=0,QL=0,QLt=0,QLfl=0,QLup=-999,fastN=0,LQF=0,UEFF=0,QLV=[{cap:2.5,os:2.5,lq:0},{cap:2,os:2,lq:1},{cap:1.5,os:1.5,lq:1},{cap:1.25,os:1.25,lq:1}];
+let HXF=.8;const SP=1100,TSC=1.18,LANEY=30,WLEN=130,
 TSTY=[{h:['#8fb56c','#5f8c49','#3a5834'],b:['#2e7d32','#3f9a3f'],bd:'#0d47a1',lamp:'#ffe9a8'},
  {h:['#7fae8c','#4f8a63','#2f5a45'],b:['#2f6f4a','#4c9a6a'],bd:'#1b5e20',lamp:'#ffe9a8'},
  {h:['#a9a38f','#7d7765','#4c4638'],b:['#8b8570','#a39d88'],bd:'#e65100',lamp:'#e8f4ff'},
@@ -106,7 +106,7 @@ function hT(id,v){if(HC[id]!==v){HC[id]=v;$(id).textContent=v}}
 function hP(id,p,v){const k=id+'.'+p;if(HC[k]!==v){HC[k]=v;$(id)[p]=v}}
 function hS(id,p,v){const k=id+'#'+p;if(HC[k]!==v){HC[k]=v;$(id).style[p]=v}}
 function hC(id,c,on){const k=id+'@'+c;on=!!on;if(HC[k]!==on){HC[k]=on;$(id).classList.toggle(c,on)}}
-function rs(){const dp=devicePixelRatio||1,q=QLV[QL],d=Math.max(Math.min(1,dp),Math.min(dp,q.cap,Math.sqrt(3.6e6/(innerWidth*innerHeight))));LQF=q.lq;W=innerWidth;H=innerHeight;DPRv=d;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);x.imageSmoothingEnabled=true;x.imageSmoothingQuality=QL<2?"high":"medium";u=Math.max(.5,Math.min(H/600,W/760));OFFC=null;LIMX=null;HXV=null;WARM=45}
+function rs(){const dp=devicePixelRatio||1,q=QLV[QL],d=Math.max(Math.min(1,dp),Math.min(dp,q.cap,Math.sqrt(6.5e6/(innerWidth*innerHeight))));LQF=q.lq;W=innerWidth;H=innerHeight;const d2=Math.round(W*d)/W;DPRv=d2;cv.width=Math.round(W*d2);cv.height=Math.round(H*d2);x.setTransform(d2,0,0,d2,0,0);x.imageSmoothingEnabled=true;x.imageSmoothingQuality=QL<2?"high":"medium";u=Math.max(.5,Math.min(H/600,W/760));OFFC=null;LIMX=null;HXV=null;WARM=45}
 QL=(S.gq|0)==2?3:0;addEventListener('resize',rs);rs();
 function toast(m){const e=$('toast');e.textContent=m;e.classList.remove('sh');void e.offsetWidth;e.classList.add('sh')}
 /* screens */
@@ -118,7 +118,7 @@ const STD=8000; /* jarak antar stasiun (meter) */
 let EVP=false,EVR=null;
 function more(r,n){const t=effT(TR[S.sel]),sc=Math.max(1,t.v/200),L=[90,120,160,200,250,300,350].map(lq);
  for(let k=0;k<n;k++){const i=r.st.length,p=r.st[i-1],mx=Math.min(1+Math.floor(i/3),6),pk=()=>L[Math.floor(Math.random()*(mx+1))],b=p.x+STD,a=p.x+SP+40;
-  r.st.push({x:b,nm:MD().st[i%MD().st.length],done:0,sty:Math.random()*5|0,pal:Math.random()*5|0,ln:(EVP=i>=1&&Math.random()<.5)?0:(Math.random()<.5?1:0),evp:EVP,wx:b-450,ex:b+SP+350});
+  r.st.push({x:b,nm:MD().st[i%MD().st.length],done:0,sty:Math.random()*5|0,pal:Math.random()*5|0,ln:(EVP=i>=1&&Math.random()<.5)?0:(Math.random()*4|0),evp:EVP,wx:b-560,ex:b+SP+350});
   /* rambu batas kecepatan: diurutkan menurut posisi (limAt memakai yang terakhir di array) */
   const sg=[{x:a,l:pk()},{x:a+(b-a)*.35,l:pk()},{x:b-1000*sc,l:lq(120)},{x:b-550,l:lq(100)},{x:b-300,l:lq(90)}];
   for(const fr of[.15,.5,.65,.8]){const xx=a+(b-a)*fr;if(xx<b-1000*sc-250)sg.push({x:xx,l:pk()})}
@@ -662,15 +662,15 @@ function mkc(w,h,s){s=s||DPRv;const c=document.createElement('canvas');c.width=M
 /* kereta digambar sekali ke sprite, lalu ditempel tiap frame (roda tetap berputar) */
 function sprGet(t,k,ng){const key=TR.indexOf(t)+(S.cons&&S.cons[TR.indexOf(t)]||'')+(dtOn(t)?'D':'')+'|'+k.toFixed(3)+'|'+ng+'|'+DPRv,tl=trLen(t)*k,pad=40*k,w=tl+pad+8*k,h=70*k;let s=SPR[key];
  if(s){delete SPR[key];SPR[key]=s}
- if(!s){{const ks=Object.keys(SPR);if(ks.length>22)delete SPR[ks[0]]}const[cv2,q]=mkc(w,h,DPRv*1.3);REC=[];MIR=0;drawTrain0(q,t,w-pad,h-4*k,k,ng);trShine(q,w,h,k,ng);s=SPR[key]={cv:cv2,wl:REC};REC=null;MIR=0}
+ if(!s){{const ks=Object.keys(SPR);if(ks.length>22)delete SPR[ks[0]]}const[cv2,q]=mkc(w,h,DPRv);REC=[];MIR=0;drawTrain0(q,t,w-pad,h-4*k,k,ng);trShine(q,w,h,k,ng);s=SPR[key]={cv:cv2,wl:REC};REC=null;MIR=0}
  return{s,w,h,pad,tl}}
 function warmSpr(i){const t=TR[i];if(!t||t.k=='steam'||!UEFF)return;const f=()=>{try{sprGet(t,UEFF*.92*TSC,TD()==2)}catch(e){}};window.requestIdleCallback?requestIdleCallback(f,{timeout:500}):setTimeout(f,120)}
 function drawTrain(c,t,hx,gy,k,ng){
  if(c!==x||t.k=='steam'){drawTrain0(c,t,hx,gy,k,ng);return}
  const{s,w,h,pad,tl}=sprGet(t,k,ng);
- const x0=hx-(w-pad),y0=gy-(h-4*k),ln=LNC&&c===x?q=>laneAtPos(G.pos-q/LNC)*LANEY*u:null;
+ const x0=Math.round((hx-(w-pad))*DPRv)/DPRv,y0=Math.round((gy-(h-4*k))*DPRv)/DPRv,ln=LNC&&c===x?q=>laneAtPos(G.pos-q/LNC)*LANEY*u:null;
  if(!ln||ln(0)==ln(tl)){const L0=ln?ln(0):0;c.drawImage(s.cv,x0,y0-L0,w,h);s.wl.forEach(p=>wheels(c,x0+p[0],gy-L0,k,p[1],p[2],p[3]))}
- else{const sc=s.cv.width/w,S=12;for(let sx=0;sx<w;sx+=S){const sw=Math.min(S,w-sx),L1=ln(hx-(x0+sx+sw/2));c.drawImage(s.cv,sx*sc,0,sw*sc,s.cv.height,x0+sx,y0-L1,sw+.6,h)}s.wl.forEach(p=>wheels(c,x0+p[0],gy-ln(hx-(x0+p[0])),k,p[1],p[2],p[3]))}}
+ else{const sc=s.cv.width/w,S=4;for(let sx=0;sx<w;sx+=S){const sw=Math.min(S,w-sx),L1=ln(hx-(x0+sx+sw/2));c.drawImage(s.cv,sx*sc,0,sw*sc,s.cv.height,x0+sx,y0-L1,sw+.6,h)}s.wl.forEach(p=>wheels(c,x0+p[0],gy-ln(hx-(x0+p[0])),k,p[1],p[2],p[3]))}}
 /* bodi mengkilau: lapisan kilap hanya menempel pada piksel kereta (source-atop) sehingga bentuk tidak berubah */
 function trShine(q,w,h,k,ng){const g0=ng?.45:1,yb=h-12*k,yt=h-68*k;q.save();q.globalCompositeOperation='source-atop';
  let g=q.createLinearGradient(0,yt,0,yt+24*k);g.addColorStop(0,'rgba(255,255,255,'+.34*g0+')');g.addColorStop(.55,'rgba(255,255,255,'+.08*g0+')');g.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=g;q.fillRect(0,yt,w,24*k);
@@ -680,11 +680,14 @@ function trShine(q,w,h,k,ng){const g0=ng?.45:1,yb=h-12*k,yt=h-68*k;q.save();q.gl
  q.restore()}
 const RRf=CanvasRenderingContext2D.prototype.roundRect;
 function drawTrain0(...a){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};try{drawTrain1(...a)}finally{CanvasRenderingContext2D.prototype.roundRect=RRf}}
+/* tiap gerbong (bukan lokomotif) mendapat warna sendiri; tetangga selalu berbeda */
+const CCP=[['#f3f6f8','#1b4f9c','#7ca3d6','#0d2f66'],['#efe3c4','#2e7d32','#d4af37','#1b5e20'],['#d84343','#b71c1c','#ffcdd2','#7f1414'],['#f6a04d','#e65100','#fff3e0','#bf360c'],['#4db6ac','#00695c','#e0f2f1','#004d40'],['#fdd835','#f9a825','#fff9c4','#e65100'],['#9575cd','#4527a0','#ede7f6','#311b92'],['#81d4fa','#0277bd','#e1f5fe','#01579b'],['#81c784','#2e7d32','#e8f5e9','#1b5e20'],['#c9705f','#6a1b1a','#ffd7cc','#3e1010']];
+function carTint(t,i,ty){if(ty=='cc'||ty=='uap'||ty=='tdr')return t;const ti=Math.max(0,TR.indexOf(t)),q=CCP[(i*7+ti*3)%CCP.length],m=t._ct||(t._ct={});return m[i]||(m[i]=Object.assign({},t,{cb:q[0],c1:q[1],c2:q[2],c3:q[3]}))}
 function drawTrain1(c,t,hx,gy,k,ng){
  const cr=carsOf(t),n=cr.length,tl=trLen(t)*k;let xr=hx;
  c.save();c.translate(hx-tl/2,gy+1.5*k);c.scale(1,.022);{const sg=c.createRadialGradient(0,0,0,0,0,tl/2);sg.addColorStop(0,'rgba(0,0,0,.5)');sg.addColorStop(.7,'rgba(0,0,0,.3)');sg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=sg;c.fillRect(-tl/2,-tl/2,tl,tl)}c.restore();
  cr.forEach((ty,i)=>{const LNf=LNC&&c===x?laneAtPos(G.pos-(hx-(xr-LEN[ty]*k/2))/LNC):0;if(LNf>0){c.save();c.translate(0,-LNf*LANEY*u)}const L=LEN[ty]*k,xl=xr-L,mir=i>0&&(ty=='ec'||ty=='bh'),F=fo(ty),pv=mir?xl:xr,xl2=xr-L*F;STX=pv;STF=F;
-  MIR=mir?xl+xr:0;c.save();if(mir){c.translate(xl+xr,0);c.scale(-1,1)}c.translate(pv,0);c.scale(F,1);c.translate(-pv,0);PPL=!(ty=="cc"||ty=="bag"||ty=="uap"||ty=="tdr"||FR.includes(ty));const _no=dtNo(t,i,ty);car(c,ty,xl,xr,gy,k,t,ng);detail(c,ty,xl,xr,gy,k,t,ng,i==0);if(_no!=null)t.lv.no=_no;c.restore();STF=1;if(ty!="cc"&&ty!="uap"&&ty!="tdr"&&!FR.includes(ty)){c.fillStyle="rgba(255,255,255,.12)";c.fillRect(xl2+4*k,gy-43*k,xr-xl2-8*k,2*k)}
+  MIR=mir?xl+xr:0;c.save();if(mir){c.translate(xl+xr,0);c.scale(-1,1)}c.translate(pv,0);c.scale(F,1);c.translate(-pv,0);PPL=!(ty=="cc"||ty=="bag"||ty=="uap"||ty=="tdr"||FR.includes(ty));const _no=dtNo(t,i,ty),tc=carTint(t,i,ty);car(c,ty,xl,xr,gy,k,tc,ng);detail(c,ty,xl,xr,gy,k,tc,ng,i==0);if(_no!=null)t.lv.no=_no;c.restore();STF=1;if(ty!="cc"&&ty!="uap"&&ty!="tdr"&&!FR.includes(ty)){c.fillStyle="rgba(255,255,255,.12)";c.fillRect(xl2+4*k,gy-43*k,xr-xl2-8*k,2*k)}
   if(i<n-1){c.fillStyle='#1b1b1b';c.fillRect(xl2-3*k,gy-16*k,3*k,3*k);if(ty!='cc'&&ty!='uap'&&ty!='tdr'&&!FR.includes(ty)){c.fillStyle='#151515';c.fillRect(xl2-3*k,gy-40*k,3*k,28*k);c.fillStyle='rgba(255,255,255,.12)';c.fillRect(xl2-2*k,gy-39*k,.5*k,26*k);c.fillRect(xl2-1*k,gy-39*k,.5*k,26*k)}}
   xr=xl2-3*k;if(LNf>0)c.restore()})}
 function ly(par,base,amp,f,col,tri,gy,cam){const lg=x.createLinearGradient(0,gy-(base+amp)*u,0,gy);lg.addColorStop(0,sh(col,.28));lg.addColorStop(1,sh(col,-.08));x.fillStyle=lg;x.beginPath();x.moveTo(0,H);
@@ -803,7 +806,7 @@ function ai(dt){if(G.m=='play'&&(G.ln||laneF()>.001)){G.ai=[];G.at=8;return}cons
 function visSpan(){const P=3.67*u*camScale(),hx=W*HXF;return{L:hx/P+110/P,R:(W-hx)/P+110/P}}
 function traf2(dt){const a=G.tf=G.tf||[],vs=visSpan();a.forEach(v=>v.x+=v.v*dt);G.tf=a.filter(v=>v.x>G.pos-vs.L-60&&v.x<G.pos+vs.R+60);G.ts2=(G.ts2||0)-dt;
  if(G.ts2<=0&&G.tf.length<Math.max(16,Math.round((vs.L+vs.R)/22))){const l=Math.random()<.5?1:-1;G.tf.push({x:l>0?G.pos-vs.L-Math.random()*40:G.pos+vs.R+Math.random()*40,v:l*(8+Math.random()*12),l,ty:['mtr','mtr','car','car','ang','trk','bus'][Math.random()*7|0],col:PAL[Math.random()*7|0]});G.ts2=Math.max(.25,1.2-G.v/80)*(.6+Math.random()*.8)*Math.min(1,500/(vs.L+vs.R))}}
-function farTrack(gy,P,cam){const y2=gy-24*u,y3=gy-48*u,ra=(y,xa,xb,s)=>{x.fillStyle='#6b5d4a';x.fillRect(xa,y,xb-xa,4.5*u*s);x.fillStyle='#4e342e';for(let X=xa-((cam+xa)%(10*u));X<xb;X+=10*u)x.fillRect(X,y+1*u*s,5*u,2.6*u*s);x.fillStyle='#d5dde1';x.fillRect(xa,y,xb-xa,1.4*u)};
+function farTrack(gy,P,cam){const y2=gy-LANEY*u,y3=gy-2*LANEY*u,ra=(y,xa,xb,s)=>{x.fillStyle='#6b5d4a';x.fillRect(xa,y,xb-xa,4.5*u*s);x.fillStyle='#4e342e';for(let X=xa-((cam+xa)%(10*u));X<xb;X+=10*u)x.fillRect(X,y+1*u*s,5*u,2.6*u*s);x.fillStyle='#d5dde1';x.fillRect(xa,y,xb-xa,1.4*u)};
  x.fillStyle='rgba(60,50,38,.5)';x.fillRect(0,y2+3.5*u,W,3.2*u);ra(y2,0,W,1);
 
  const sp=60*P;for(let i=Math.floor((cam-40)/sp);i<=Math.floor((cam+W)/sp)+1;i++){const px=i*sp-cam;x.fillStyle='#5d4037';x.fillRect(px-1.3*u,gy-92*u,2.6*u,62*u);x.fillRect(px-9*u,gy-90*u,18*u,2*u);x.strokeStyle='rgba(20,20,20,.7)';x.lineWidth=.9*u;[-7,0,7].forEach(d=>{x.beginPath();x.moveTo(px+d*u,gy-90*u);x.quadraticCurveTo(px+sp/2+d*u,gy-80*u,px+sp+d*u,gy-90*u);x.stroke()})}}
@@ -811,7 +814,7 @@ function farTrack(gy,P,cam){const y2=gy-24*u,y3=gy-48*u,ra=(y,xa,xb,s)=>{x.fillS
 function aiFireStep(q,dt){if(q.fz===undefined)q.fz=Math.random()<.35?2+Math.random()*6:-1;
  if(q.fz>=0&&!q.fb){q.fz-=dt;if(q.fz<0){q.fb=1;q.ft=0;if(Math.abs(q.x-G.pos)<1200){boom();autoHorn(hornRand(),1800)}}}
  if(q.fb){q.ft+=dt;if(q.ft>30){q.fb=0;q.fz=-1}}}
-function aiTrains(gy,P,cam){const td=TD(),k=u*.92*TSC,y=gy-24*u;(G.ai||[]).forEach(q=>{const t=TR[q.i],px=q.x*P-cam,tl=trLen(t)*k;if(q.d>0?(px<-60||px-tl>W):(px+tl<-60||px>W+60))return;x.save();WPH=q.x;if(q.d<0){x.translate(px,0);x.scale(-1,1);drawTrain(x,t,0,y,k,td==2)}else drawTrain(x,t,px,y,k,td==2);if(q.fb){const d=q.d,uu=k/TSC;x.save();if(d<0){x.translate(px,0);x.scale(-1,1);kobongX(0,y,t,q.ft,30-q.ft,q.v,uu)}else kobongX(px,y,t,q.ft,30-q.ft,q.v,uu);x.restore()}WPH=null;x.restore();if(q.ev){const lb=TR[q.i].n+' • '+rkLabel(trRank(q.i)),cxl=Math.max(80*u,Math.min(W-80*u,px+(q.d>0?-tl/2:tl/2)));if(px+tl>-80&&px-tl<W+80){x.font='bold '+7.5*u+'px sans-serif';x.textAlign='center';const tw=x.measureText(lb).width+10*u;x.fillStyle='rgba(8,18,40,.8)';x.fillRect(cxl-tw/2,y-60*u,tw,11*u);x.fillStyle='#ffd54f';x.fillRect(cxl-tw/2,y-60*u,tw,1.4*u);x.fillStyle='#fff';x.fillText(lb,cxl,y-52*u)}}})}
+function aiTrains(gy,P,cam){const td=TD(),k=u*.92*TSC,y=gy-LANEY*u;(G.ai||[]).forEach(q=>{const t=TR[q.i],px=q.x*P-cam,tl=trLen(t)*k;if(q.d>0?(px<-60||px-tl>W):(px+tl<-60||px>W+60))return;x.save();WPH=q.x;if(q.d<0){x.translate(px,0);x.scale(-1,1);drawTrain(x,t,0,y,k,td==2)}else drawTrain(x,t,px,y,k,td==2);if(q.fb){const d=q.d,uu=k/TSC;x.save();if(d<0){x.translate(px,0);x.scale(-1,1);kobongX(0,y,t,q.ft,30-q.ft,q.v,uu)}else kobongX(px,y,t,q.ft,30-q.ft,q.v,uu);x.restore()}WPH=null;x.restore();if(q.ev){const lb=TR[q.i].n+' • '+rkLabel(trRank(q.i)),cxl=Math.max(80*u,Math.min(W-80*u,px+(q.d>0?-tl/2:tl/2)));if(px+tl>-80&&px-tl<W+80){x.font='bold '+7.5*u+'px sans-serif';x.textAlign='center';const tw=x.measureText(lb).width+10*u;x.fillStyle='rgba(8,18,40,.8)';x.fillRect(cxl-tw/2,y-60*u,tw,11*u);x.fillStyle='#ffd54f';x.fillRect(cxl-tw/2,y-60*u,tw,1.4*u);x.fillStyle='#fff';x.fillText(lb,cxl,y-52*u)}}})}
 function village(gy,cam){const par=.3;for(let i=Math.floor((cam*par-40)/230);i<=Math.floor((cam*par+W)/230);i++){const r=hs(i+130);if(r<.3)continue;const X=i*230+r*80-cam*par,w2=(X+cam*par)*.007,y=gy-50*u-40*u*(.5+.3*Math.sin(w2*3)+.2*Math.sin(w2*7.1));
  x.fillStyle=TD()==2?'#0f2a33':'#2d6a4f';
  if(vilMap(X,y,r)){}else if(r>.75){x.fillRect(X-4*u,y-14*u,8*u,14*u);x.beginPath();x.arc(X,y-14*u,7*u,Math.PI,0);x.fill();x.fillRect(X+10*u,y-30*u,3*u,30*u);x.beginPath();x.moveTo(X+8.5*u,y-30*u);x.lineTo(X+11.5*u,y-38*u);x.lineTo(X+14.5*u,y-30*u);x.fill()}
@@ -883,7 +886,7 @@ const hillSlope=p=>(hillH(p+2)-hillH(p-2))/(4*3.67);
 let OSC=1;
 function beginShear(){OSC=Math.min(DPRv,QLV[QL].os);const ow=Math.ceil(cv.width*OSC/DPRv),oh=Math.ceil(cv.height*OSC/DPRv);
  if(!OFFC||OFFC.width!=ow||OFFC.height!=oh){OFFC=document.createElement('canvas');OFFC.width=ow;OFFC.height=oh;OFX=OFFC.getContext('2d')}
- OFX.setTransform(1,0,0,1,0,0);OFX.clearRect(0,Math.max(0,Math.floor((H*.72-240*u)*OSC)),OFFC.width,OFFC.height);OFX.setTransform(OSC,0,0,OSC,0,0);OFX.imageSmoothingEnabled=true;OFX.imageSmoothingQuality='low';x=OFX}
+ OFX.setTransform(1,0,0,1,0,0);OFX.clearRect(0,Math.max(0,Math.floor((H*.72-240*u)*OSC)),OFFC.width,OFFC.height);OFX.setTransform(OSC,0,0,OSC,0,0);OFX.imageSmoothingEnabled=true;OFX.imageSmoothingQuality='medium';x=OFX}
 function endShear(cam,P,Ec){Ec=Ec||0;x=XM;const d=DPRv,cw=cv.width,ch=cv.height,r=OSC/d;
  x.setTransform(d,0,0,d,0,0);x.fillStyle='#2a2017';x.fillRect(0,H-110*u,W,110*u+2);
  const y0=Math.max(0,Math.floor((H*.72-240*u)*d)),hh=ch-y0,N=Math.max(8,Math.ceil(W/64));
@@ -1018,7 +1021,7 @@ function tunBack(q,gy,P,cam){const px0=q.x*P-cam,px1=(q.x+q.w)*P-cam;if(px1<-150
  /* bagian dalam terowongan */
  const g=x.createLinearGradient(0,gy-ih,0,gy+4*u);g.addColorStop(0,'#04060a');g.addColorStop(1,'#222a31');if(TS.gal){x.fillStyle='rgba(0,0,0,.2)';x.fillRect(px0,gy-ih,px1-px0,ih+6*u)}else{x.fillStyle=g;x.fillRect(px0,gy-ih,px1-px0,ih+6*u)}
  x.fillStyle='rgba(255,255,255,.045)';for(let X=px0+30*u+Math.max(0,Math.floor((-px0-100)/(64*u)))*64*u;X<px1&&X<W+10;X+=64*u)x.fillRect(X,gy-ih,3*u,ih);
- x.fillStyle='#5a4b3c';x.fillRect(px0,gy-24*u,px1-px0,4.5*u);x.fillStyle='#aab4ba';x.fillRect(px0,gy-24*u,px1-px0,1.4*u)}
+ x.fillStyle='#5a4b3c';x.fillRect(px0,gy-LANEY*u,px1-px0,4.5*u);x.fillStyle='#aab4ba';x.fillRect(px0,gy-LANEY*u,px1-px0,1.4*u)}
 function tunFront(q,gy,P,cam){const px0=q.x*P-cam,px1=(q.x+q.w)*P-cam;if(px1<-150*u||px0>W+150*u)return;
  const m0=px0-90*u,m1=px1+90*u,mH=160*u,ih=TIH*u,tw=px1-px0+50*u,f=Math.min(.45,70*u/tw),sy=q.sy|0,TS=TSTY[sy];
  /* kereta jadi gelap saat masuk terowongan */
@@ -1289,7 +1292,7 @@ function stnAudio(){const near=(G.m=='play'||G.m=='menu')?zoneF(G.pos):0;crowd(n
  if(G.m!='play')return;const s=G.r.st[G.ni];if(!s||s.done)return;
  if(!s.a0&&G.pos<s.wx&&s.wx-G.pos<2200){s.a0=1;if(s.ln!=G.ln)toast('🔀 Wesel otomatis → JALUR '+(s.ln+1))}
  const d=s.x+SP-5-G.pos;if(d<0)return;const lead=Math.max(1000,G.v*10),tn=TR[S.sel].n;
- if(!s.a1&&d<lead){s.a1=1;if(!S.pa)chime();if(S.pa)say('Perhatian, perhatian. '+tn+locoSay()+' akan segera masuk di stasiun '+s.nm+', jalur '+(s.ln?'dua':'satu')+'. Para penumpang dimohon menunggu di belakang garis aman peron. Terima kasih.')}
+ if(!s.a1&&d<lead){s.a1=1;if(!S.pa)chime();if(S.pa)say('Perhatian, perhatian. '+tn+locoSay()+' akan segera masuk di stasiun '+s.nm+', jalur '+['satu','dua','tiga','empat'][s.ln|0]+'. Para penumpang dimohon menunggu di belakang garis aman peron. Terima kasih.')}
  if(!s.a2&&d<lead*.6){s.a2=1;bellSt();autoHorn(hornFor(S.sel),1500)}}
 /* kalimat lokomotif untuk pengumuman suara, mis. ", ditarik lokomotif C C dua nol tiga nomor sembilan delapan dua dua," */
 function locoSay(){const t=TR[S.sel];if(t.k=='steam')return', ditarik lokomotif uap,';if(t.k!='loco'||!t.lv||!t.lv.no)return'';
@@ -1316,9 +1319,9 @@ function loop(ts){
  if(G.m!='pause')tm+=dt;upd(dt);draw();
  if(WARM>0)WARM--;
  else if(G.m!='pause'){
-  if((S.gq|0)==0){if(dtA>.0215)slowN++;else slowN=Math.max(0,slowN-1);fastN=dtA<.0185?fastN+1:0;
+  if((S.gq|0)==0){if(dtA>.026)slowN++;else slowN=Math.max(0,slowN-1);fastN=dtA<.0185?fastN+1:0;
   /* turun 1 tingkat bila terus berat; naik lagi bila lancar 15 dtk (tidak bolak-balik: bila turun lagi <40 dtk setelah naik, tingkat itu dikunci) */
-  if(slowN>40&&QL<3){slowN=0;fastN=0;if(tm-QLup<40)QLfl=QL+1;QL++;ck='';rs()}
+  if(slowN>70&&QL<3){slowN=0;fastN=0;if(tm-QLup<40)QLfl=QL+1;QL++;ck='';rs()}
   else if(fastN>900&&QL>QLfl){fastN=0;slowN=0;QLup=tm;QL--;ck='';rs()}}
  }
  requestAnimationFrame(loop)}
@@ -1338,16 +1341,25 @@ function weselStep(){const p0=G.wp==null?G.pos:G.wp;G.wp=G.pos;
  for(const s of G.r.st){if(s.wx<-1e8)continue;
   if(p0<s.wx&&G.pos>=s.wx&&G.ln!=s.ln)swLane(s.ln,s.wx);
   if(p0<s.ex&&G.pos>=s.ex&&G.ln!=0){G.wl=0;swLane(0,s.ex)}}}
-function weselDraw(gy,P,cam){const y2=gy-LANEY*u,
- ra=(xa,xb)=>{xa=Math.max(xa,-30);xb=Math.min(xb,W+30);if(xb<=xa)return;x.fillStyle='rgba(60,50,38,.5)';x.fillRect(xa,y2+3.5*u,xb-xa,3.2*u);x.fillStyle='#6b5d4a';x.fillRect(xa,y2,xb-xa,4.5*u);x.fillStyle='#4e342e';for(let X=xa-((cam+xa)%(10*u));X<xb;X+=10*u)x.fillRect(X,y2+1*u,5*u,2.6*u);x.fillStyle='#d5dde1';x.fillRect(xa,y2,xb-xa,1.4*u)},
- dg=(xa,ya,xb,yb)=>{x.save();x.lineCap='butt';x.strokeStyle='#6b5d4a';x.lineWidth=5*u;x.beginPath();x.moveTo(xa,ya+1.5*u);x.lineTo(xb,yb+1.5*u);x.stroke();
-  x.strokeStyle='#4e342e';x.lineWidth=3*u;x.setLineDash([2.6*u,7.4*u]);x.beginPath();x.moveTo(xa,ya+1.5*u);x.lineTo(xb,yb+1.5*u);x.stroke();x.setLineDash([]);
-  x.strokeStyle='#d5dde1';x.lineWidth=1.5*u;x.beginPath();x.moveTo(xa,ya);x.lineTo(xb,yb);x.stroke();x.restore()};
+function weselDraw(gy,P,cam){const LY=LANEY*u,yl=k=>gy-k*LY,sm=q=>q*q*(3-2*q),
+ /* satu jalur lurus: balas, bantalan, rel */
+ ra=(xa,xb,k)=>{xa=Math.max(xa,-30);xb=Math.min(xb,W+30);if(xb<=xa)return;const y=yl(k);x.fillStyle='rgba(40,32,24,.55)';x.fillRect(xa,y+3.2*u,xb-xa,3.8*u);x.fillStyle='#7a6b56';x.fillRect(xa,y,xb-xa,4.8*u);x.fillStyle='#4e342e';for(let X=xa-((cam+xa)%(10*u));X<xb;X+=10*u)x.fillRect(X,y+1*u,5*u,2.7*u);x.fillStyle='#e6edf0';x.fillRect(xa,y,xb-xa,1.6*u)},
+ /* lengkung penghubung jalur a -> b (kurva yang sama dengan gerak kereta) */
+ cv=(xa,xb,ka,kb)=>{if(xb<-40||xa>W+40)return;const N=12,pts=[];for(let i=0;i<=N;i++){const q=i/N;pts.push([xa+(xb-xa)*q,yl(ka)+(yl(kb)-yl(ka))*sm(q)])}
+  const pa=dy=>{x.beginPath();pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]+dy):x.moveTo(q[0],q[1]+dy))};
+  x.save();x.lineCap='butt';x.lineJoin='round';x.strokeStyle='rgba(40,32,24,.5)';x.lineWidth=6*u;pa(2.4*u);x.stroke();x.strokeStyle='#7a6b56';x.lineWidth=5*u;pa(1.5*u);x.stroke();
+  x.strokeStyle='#4e342e';x.lineWidth=3*u;x.setLineDash([2.6*u,7.4*u]);pa(1.5*u);x.stroke();x.setLineDash([]);x.strokeStyle='#e6edf0';x.lineWidth=1.6*u;pa(0);x.stroke();x.restore()},
+ /* persilangan (scissors crossover): dua lengkung bersilang antara jalur p dan p+1 + sambungan berlian */
+ xo=(xa,xb,p)=>{if(xb<-40||xa>W+40)return;cv(xa,xb,p,p+1);cv(xa,xb,p+1,p);const cx=(xa+xb)/2,cy=(yl(p)+yl(p+1))/2+1*u;x.fillStyle='#37474f';x.beginPath();x.moveTo(cx-4*u,cy);x.lineTo(cx,cy-2.4*u);x.lineTo(cx+4*u,cy);x.lineTo(cx,cy+2.4*u);x.closePath();x.fill();x.fillStyle='#ffca28';x.fillRect(xa-1*u,Math.min(yl(p),yl(p+1))-5*u,1.6*u,4*u);x.fillRect(xb-.6*u,Math.min(yl(p),yl(p+1))-5*u,1.6*u,4*u)};
  for(const s of G.r.st){if(s.wx<-1e8)continue;const X0=s.wx*P-cam,X1=X0+WLEN*P,X2=s.ex*P-cam,X3=X2+WLEN*P;if(X3<-60||X0>W+60)continue;
-  ra(X1,X2);dg(X0,gy+1.2*u,X1,y2+.7*u);dg(X2,y2+.7*u,X3,gy+1.2*u);
-  const lx=X0-9*u;if(lx>-40&&lx<W+40){const c=s.ln?'255,179,0':'67,160,71';x.fillStyle='#455a64';x.fillRect(lx-.8*u,gy+3*u,1.6*u,8*u);x.fillStyle='#212121';x.fillRect(lx-3*u,gy-1.5*u,6*u,5*u);
+  const sx=s.x*P-cam,ex1=sx+SP*P;
+  /* 3 jalur tambahan (jalur 2,3,4) di atas jalur utama: terbuka mengipas dari wesel masuk lalu menyatu lagi di wesel keluar */
+  for(let k=3;k>=1;k--){ra(X1,X2,k);cv(X0,X1,0,k);cv(X2,X3,k,0)}
+  /* persilangan sebelum & sesudah peron */
+  const LX=70*P;[[-330,2],[-240,1],[-150,0]].forEach(q=>xo(sx+q[0]*P,sx+q[0]*P+LX,q[1]));[[45,0],[135,1],[225,2]].forEach(q=>xo(ex1+q[0]*P,ex1+q[0]*P+LX,q[1]));
+  const lx=X0-9*u;if(lx>-40&&lx<W+40){const c=['67,160,71','255,179,0','66,165,245','239,83,80'][s.ln|0];x.fillStyle='#455a64';x.fillRect(lx-.8*u,gy+3*u,1.6*u,8*u);x.fillStyle='#212121';x.fillRect(lx-3*u,gy-1.5*u,6*u,5*u);
    x.fillStyle='rgb('+c+')';x.beginPath();x.arc(lx,gy+1*u,1.8*u,0,7);x.fill();if(TD())puff(lx,gy+1*u,12*u,.5,c);
-   x.fillStyle='#fff';x.font='bold '+3.6*u+'px sans-serif';x.textAlign='center';x.fillText('WESEL',lx,gy-3*u)}}}
+   x.fillStyle='#fff';x.font='bold '+3.6*u+'px sans-serif';x.textAlign='center';x.fillText('WESEL → JALUR '+((s.ln|0)+1),lx,gy-3*u)}}}
 
 /* ---------- BIOMA: kota -> hutan -> pedesaan (bergantian, tidak gunung terus) ---------- */
 function bkI(i){if(i<=0)return 2;if(i==1)return 1;const r=hs(i*2.3+5),B=(MD().bw)||[.34,.33];return r<B[0]?1:r<B[0]+B[1]?2:0}
