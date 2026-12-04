@@ -88,7 +88,7 @@ const TR=[
 const SPD=2.5,lq=v=>Math.round(v*SPD/5)*5;TR.forEach(t=>{t.v=Math.min(800,Math.round(t.v*SPD));t.a*=SPD;t.b*=SPD});
 let S={coin:0,own:[0],sel:0,hi:0,snd:1,df:1,tod:3,wx:3,au2:1,pa:1,map:'jawa',maps:['jawa']};
 try{Object.assign(S,JSON.parse(localStorage.getItem('kn1')||'{}'))}catch(e){}
-if(S.pa==null)S.pa=1;if(S.dt==null)S.dt=0;if(!S.au2){S.au2=1;S.tod=3;S.wx=3}if(!MAPS[S.map])S.map='jawa';S.maps=(S.maps||['jawa']).filter(k=>MAPS[k]);if(!S.maps.includes('jawa'))S.maps.push('jawa');if(!S.maps.includes(S.map))S.map='jawa';S.cons=S.cons||{};S.cw=S.cw||['eko',...Object.values(S.cons)];S.own=S.own.filter(i=>i<TR.length);if(!S.own.includes(0))S.own.push(0);if(!TR[S.sel]||!S.own.includes(S.sel))S.sel=0;
+if(S.pa==null)S.pa=1;if(S.v25==null)S.v25=1;if(S.dt==null)S.dt=0;if(!S.au2){S.au2=1;S.tod=3;S.wx=3}if(!MAPS[S.map])S.map='jawa';S.maps=(S.maps||['jawa']).filter(k=>MAPS[k]);if(!S.maps.includes('jawa'))S.maps.push('jawa');if(!S.maps.includes(S.map))S.map='jawa';S.cons=S.cons||{};S.cw=S.cw||['eko',...Object.values(S.cons)];S.own=S.own.filter(i=>i<TR.length);if(!S.own.includes(0))S.own.push(0);if(!TR[S.sel]||!S.own.includes(S.sel))S.sel=0;
 const sv=()=>{try{localStorage.setItem('kn1',JSON.stringify(S))}catch(e){}};
 
 /* ===== SIKLUS OTOMATIS WAKTU & CUACA =====
@@ -901,8 +901,33 @@ let OSC=1;
 function beginShear(){OSC=Math.min(DPRv,QLV[QL].os);const ow=Math.ceil(cv.width*OSC/DPRv),oh=Math.ceil(cv.height*OSC/DPRv);
  if(!OFFC||OFFC.width!=ow||OFFC.height!=oh){OFFC=document.createElement('canvas');OFFC.width=ow;OFFC.height=oh;OFX=OFFC.getContext('2d')}
  OFX.setTransform(1,0,0,1,0,0);OFX.clearRect(0,Math.max(0,Math.floor((H*.72-240*u)*OSC)),OFFC.width,OFFC.height);OFX.setTransform(OSC,0,0,OSC,0,0);OFX.imageSmoothingEnabled=true;OFX.imageSmoothingQuality='medium';x=OFX}
+
+/* ===== TAMPILAN 2,5D (contoh) =====
+   Bentuk loko & gerbong TIDAK diubah (sprite sama persis). Yang ditambah hanya kedalaman: tanah berperspektif (alur melebar ke arah kamera dan
+   bergerak lebih cepat di dekat kamera), bantalan rel yang terlihat di bawah badan kereta, tanggul kerikil, dan bayangan kereta di tanah.
+   Bisa dimatikan di Pengaturan (Tampilan: 2D klasik). */
+const V25=()=>S.v25!==0&&S.v25!==false;let G25C='#2a2017';
+function ground25(gy,cam,hx){const M=MD(),td=TD(),y0=gy+4*u,y1=H+2,h=y1-y0,P=3.67*u,MN=3.1,c0=(M.gc&&M.gc[1])||'#5f9a2c',nt=td==2?-.62:td==1?-.18:0,
+  ca=sh(c0,nt?nt:.04),cb=sh(c0,nt?nt-.2:-.22),cc=sh(c0,nt?nt-.35:-.5);G25C=cc;
+ let g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,ca);g.addColorStop(.45,cb);g.addColorStop(1,cc);x.fillStyle=g;x.fillRect(0,y0,W,h);
+ /* alur tegak lurus rel: menyebar ke arah kamera = perspektif, makin cepat bergeser di bagian bawah layar */
+ const sp=15*P,i0=Math.floor((cam+hx-hx/MN)/sp)-1,i1=Math.ceil((cam+hx+(W-hx)/MN)/sp)+1;
+ x.fillStyle='rgba(255,255,255,'+(td==2?.035:.07)+')';x.beginPath();
+ for(let i=i0;i<=i1;i+=2){const xa=i*sp-cam,xb=(i+1)*sp-cam;x.moveTo(xa,y0);x.lineTo(xb,y0);x.lineTo(hx+(xb-hx)*MN,y1);x.lineTo(hx+(xa-hx)*MN,y1);x.closePath()}x.fill();
+ /* garis sejajar rel: makin renggang ke bawah */
+ x.strokeStyle='rgba(0,0,0,.10)';x.lineWidth=1.2*u;x.beginPath();for(let j=1;j<7;j++){const yy=y0+h*Math.pow(j/7,1.7);x.moveTo(0,yy);x.lineTo(W,yy)}x.stroke();
+ /* semak/rumput: ukuran & kecepatan geser menurut kedalaman, menempel di dunia (tidak berkedip) */
+ const tw=22*P;for(let i=Math.floor((cam+hx-hx/MN)/tw)-1;i<=Math.ceil((cam+hx+(W-hx)/MN)/tw)+1;i++){const r1=hs(i*1.7+3),r2=hs(i*2.9+8);if(r1<.35)continue;
+  const t=Math.pow(r2,1.15),sc=1+(MN-1)*t,wx=i*tw+r1*tw*.8,X=hx+(wx-cam-hx)*sc,Y=y0+6*u+(h-8*u)*t,s2=u*sc*.9;
+  x.fillStyle=sh(c0,(nt?nt-.3:-.3)+r1*.1);x.beginPath();x.ellipse(X,Y,9*s2,4*s2,0,Math.PI,0);x.fill();x.fillStyle=sh(c0,nt?nt:.2);x.beginPath();x.ellipse(X-2*s2,Y-.5*s2,5*s2,2.6*s2,0,Math.PI,0);x.fill()}}
+function track25(gy,cam,hx){x.save();x.translate(-(cam%64),gy-9*u);x.fillStyle=BPAT;x.fillRect(0,0,W+64,13*u);x.restore();x.fillStyle='rgba(0,0,0,.3)';x.fillRect(0,gy-9*u,W,13*u);
+ const sp=14*u,g=x.createLinearGradient(0,gy-8*u,0,gy+16*u);g.addColorStop(0,'#2c1d14');g.addColorStop(.5,'#4b3425');g.addColorStop(1,'#5a4130');x.fillStyle=g;x.beginPath();
+ for(let X=-(cam%sp)-sp;X<W+sp;X+=sp){const xb=X+7*u;x.moveTo(X,gy-8*u);x.lineTo(xb,gy-8*u);x.lineTo(hx+(xb-hx)*1.2,gy+16*u);x.lineTo(hx+(X-hx)*1.2,gy+16*u);x.closePath()}x.fill();
+ x.fillStyle='#7f8b93';x.fillRect(0,gy-8.6*u,W,1.5*u);x.fillStyle='rgba(255,255,255,.25)';x.fillRect(0,gy-8.6*u,W,.5*u)}
+function shadow25(gy,hx,tl,LF){const y=gy-LF*LANEY*u,a=TD()==2?.17:.3,g=x.createLinearGradient(0,y+3*u,0,y+22*u);g.addColorStop(0,'rgba(0,0,0,'+a+')');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;
+ x.beginPath();x.moveTo(hx-tl+8*u,y+3*u);x.lineTo(hx-2*u,y+3*u);x.lineTo(hx-30*u,y+22*u);x.lineTo(hx-tl-22*u,y+22*u);x.closePath();x.fill()}
 function endShear(cam,P,Ec){Ec=Ec||0;x=XM;const d=DPRv,cw=cv.width,ch=cv.height,r=OSC/d;
- x.setTransform(d,0,0,d,0,0);x.fillStyle='#2a2017';x.fillRect(0,H-110*u,W,110*u+2);
+ x.setTransform(d,0,0,d,0,0);x.fillStyle=V25()?G25C:'#2a2017';x.fillRect(0,H-110*u,W,110*u+2);
  const y0=Math.max(0,Math.floor((H*.72-240*u)*d)),hh=ch-y0,N=Math.max(8,Math.ceil(W/64));
  /* kontur = rangkaian segmen miring yang saling menyambung (tanpa anak tangga). Irisan yang masih segaris digabung jadi satu tempelan:
     jauh lebih sedikit drawImage per frame, dan bagian datar ditempel tanpa pergeseran sub-piksel sehingga stasiun tidak lembek/buram */
@@ -942,12 +967,12 @@ function draw0(){
  crBack(gy,P,cam);G.r.st.forEach(s=>stBack(s,s.x*P-cam,gy,P));
  evDraw(gy,P,cam);G.r.sg.forEach(s=>{const px=s.x*P-cam;if(px<-40||px>W+40)return;x.fillStyle='#555';x.fillRect(px-2*u,gy-62*u,4*u,62*u);x.fillStyle='#fff';x.beginPath();x.arc(px,gy-72*u,16*u,0,7);x.fill();x.strokeStyle='#e53935';x.lineWidth=4*u;x.stroke();x.fillStyle='#111';x.font='bold '+14*u+'px sans-serif';x.textAlign='center';x.fillText(s.l,px,gy-67*u)});
  strBack(gy,P,cam);
- x.drawImage(GR,0,gy,W,H-gy+2);x.save();x.translate(-(cam%64),gy+4*u);x.fillStyle=BPAT;x.fillRect(0,0,W+64,17*u);x.restore();
- x.fillStyle='rgba(255,255,255,.1)';for(let i=0;i<40;i++)x.fillRect((((hs(i)*W*1.6-cam)%W)+W)%W,gy+8*u+hs(i+7)*(H-gy-10*u),2*u,1.5*u);
- brgWater(gy,P,cam);hwyRoad(gy,cam);brgHwy(gy,P,cam);crRoad(gy,P,cam);brgDeck(gy,P,cam);x.fillStyle='#3e2a20';for(let X=-(cam%(14*u));X<W;X+=14*u)x.fillRect(X,gy,9*u,6*u);x.fillStyle='#455a64';x.fillRect(0,gy+2*u,W,3*u);x.fillStyle='#e3e8eb';x.fillRect(0,gy,W,2.5*u);x.fillStyle='rgba(255,255,255,.18)';x.fillRect(0,gy+.4*u,W,.7*u);x.fillStyle='rgba(180,180,180,.45)';for(let i=0;i<70;i++)x.fillRect((((hs(i+11)*W*2-cam)%W)+W)%W,gy+6*u+hs(i+3)*12*u,1.8*u,1.2*u);
+ if(V25())ground25(gy,cam,hx);else x.drawImage(GR,0,gy,W,H-gy+2);x.save();x.translate(-(cam%64),gy+4*u);x.fillStyle=BPAT;x.fillRect(0,0,W+64,17*u);x.restore();
+ if(!V25()){x.fillStyle='rgba(255,255,255,.1)';for(let i=0;i<40;i++)x.fillRect((((hs(i)*W*1.6-cam)%W)+W)%W,gy+8*u+hs(i+7)*(H-gy-10*u),2*u,1.5*u)}
+ brgWater(gy,P,cam);hwyRoad(gy,cam);brgHwy(gy,P,cam);crRoad(gy,P,cam);brgDeck(gy,P,cam);if(V25())track25(gy,cam,hx);else{x.fillStyle='#3e2a20';for(let X=-(cam%(14*u));X<W;X+=14*u)x.fillRect(X,gy,9*u,6*u)}x.fillStyle='#455a64';x.fillRect(0,gy+2*u,W,3*u);x.fillStyle='#e3e8eb';x.fillRect(0,gy,W,2.5*u);x.fillStyle='rgba(255,255,255,.18)';x.fillRect(0,gy+.4*u,W,.7*u);x.fillStyle='rgba(180,180,180,.45)';for(let i=0;i<70;i++)x.fillRect((((hs(i+11)*W*2-cam)%W)+W)%W,gy+6*u+hs(i+3)*12*u,1.8*u,1.2*u);
  if(WXV()==2){const fk=((gy+u*1e3)|0)+'_'+H;if(!FOGG||FOGG.k!=fk){const f2=x.createLinearGradient(0,gy-220*u,0,gy+30*u);f2.addColorStop(0,'rgba(225,230,235,.75)');f2.addColorStop(1,'rgba(225,230,235,.25)');FOGG={k:fk,g:f2}}x.fillStyle=FOGG.g;x.fillRect(0,0,W,gy+30*u)}
  const bob=0;
- weselDraw(gy,P,cam);aiTrains(gy,P,cam);LNC=P;drawTrain(x,t,hx,gy,u*TSC,td==2);LNC=0;if(fw>.02)floodDraw(gy,fw,hx,cam);if(G.kb>0)kobong(hx,gy-LF*LANEY*u,t);
+ if(V25())shadow25(gy,hx,trLw(t)*u,LF);weselDraw(gy,P,cam);aiTrains(gy,P,cam);LNC=P;drawTrain(x,t,hx,gy,u*TSC,td==2);LNC=0;if(fw>.02)floodDraw(gy,fw,hx,cam);if(G.kb>0)kobong(hx,gy-LF*LANEY*u,t);
  G.fx=(G.fx||[]).filter(f=>tm-f.t<1.2);G.fx.forEach(f=>{const ag=tm-f.t;x.globalAlpha=1-ag/1.2;x.fillStyle="#ffd23f";x.strokeStyle="#000";x.lineWidth=3*u;x.font="bold "+17*u+"px sans-serif";x.textAlign="center";x.strokeText("+50 🪙",hx-60*u,gy-100*u-ag*45*u);x.fillText("+50 🪙",hx-60*u,gy-100*u-ag*45*u);x.globalAlpha=1});
  G.pf.forEach(p=>{if(p.a>=0)puff(p.x*P-cam,gy-LF*LANEY*u-(p.by||52)*u*TSC-p.a*40*u,(6+p.a*10)*u,.6-p.a*.3,p.cl)});
  strFront(gy,P,cam);crFront(gy,P,cam);G.r.st.forEach(s=>stFront(s,s.x*P-cam,gy,P,cam));
@@ -984,11 +1009,11 @@ function shop(){$('sc2').textContent=S.coin;$('tb1').className='b sm '+(ST==0?'g
    bt=card(t2,CN[id],CD[id]+(o?' • dimiliki':''),'');
    bt.textContent=o?(can?(use?'✔ DIPAKAI':'PAKAI'):'DIMILIKI'):(S.coin>=pr?'BELI 🪙'+pr:'🔒 🪙'+pr);bt.className='b sm '+(use?'g':o?'bl':S.coin>=pr?'y':'');bt.disabled=(!o&&S.coin<pr)||(o&&!can);
    bt.onclick=()=>{au();if(!o){S.coin-=pr;S.cw.push(id);ding()}if(can)S.cons[S.sel]=id;sv();shop()}})}}
-function sets(){$('s1').textContent='🔊 Suara: '+(S.snd?'NYALA':'MATI');$('s2').textContent='🎯 Kesulitan: '+DN[S.df];$('s3').textContent='🕒 Waktu: '+TN[S.tod];$('s6').textContent='🌦 Cuaca: '+WN[S.wx||0];$('s7').textContent='📢 Pengumuman stasiun: '+(S.pa?'NYALA':'MATI');$('s8').textContent='🖼 Grafik: '+['OTOMATIS','TAJAM (maksimal)','RINGAN (hemat)'][S.gq|0]}
+function sets(){$('s1').textContent='🔊 Suara: '+(S.snd?'NYALA':'MATI');$('s2').textContent='🎯 Kesulitan: '+DN[S.df];$('s3').textContent='🕒 Waktu: '+TN[S.tod];$('s6').textContent='🌦 Cuaca: '+WN[S.wx||0];$('s7').textContent='📢 Pengumuman stasiun: '+(S.pa?'NYALA':'MATI');$('s8').textContent='🖼 Grafik: '+['OTOMATIS','TAJAM (maksimal)','RINGAN (hemat)'][S.gq|0];$('s9').textContent='🎞 Tampilan: '+(V25()?'2,5D (contoh)':'2D klasik')}
 const on=(id,f)=>$(id).onclick=()=>{au();f()};
 $('tb1').onclick=()=>{au();ST=0;shop()};$('tb2').onclick=()=>{au();ST=1;shop()};$('tb3').onclick=()=>{au();ST=2;shop()};
 on('bm',startGame);on('bt',()=>{shop();show('shop')});on('bs',()=>{sets();show('set')});on('sb1',toMenu);on('s5',toMenu);
-on('s1',()=>{S.snd^=1;sv();sets();ding()});on('s8',()=>{S.gq=((S.gq|0)+1)%3;sv();QL=S.gq==2?3:0;QLfl=0;slowN=0;fastN=0;ck='';rs();sets()});on('s2',()=>{S.df=(S.df+1)%3;sv();sets()});on('s3',()=>{S.tod=(S.tod+1)%4;sv();sets()});on('s6',()=>{S.wx=((S.wx||0)+1)%4;sv();sets()});on('s7',()=>{S.pa^=1;if(!S.pa)sayStop();sv();sets();ding()});
+on('s1',()=>{S.snd^=1;sv();sets();ding()});on('s8',()=>{S.gq=((S.gq|0)+1)%3;sv();QL=S.gq==2?3:0;QLfl=0;slowN=0;fastN=0;ck='';rs();sets()});on('s9',()=>{S.v25=V25()?0:1;sv();sets()});on('s2',()=>{S.df=(S.df+1)%3;sv();sets()});on('s3',()=>{S.tod=(S.tod+1)%4;sv();sets()});on('s6',()=>{S.wx=((S.wx||0)+1)%4;sv();sets()});on('s7',()=>{S.pa^=1;if(!S.pa)sayStop();sv();sets();ding()});
 on('s4',()=>{if(confirm('Hapus semua koin, kereta, dan skor tertinggi?')){S={coin:0,own:[0],sel:0,hi:0,snd:1,df:1,tod:3,wx:3,au2:1,pa:1,dt:0,cons:{},cw:['eko'],map:'jawa',maps:['jawa']};sv();sets()}});
 on('bp',pz);on('br',pz);on('bq',toMenu);
 /* kontrol: tuas gas (notch 0-8) dan tuas rem (0-5) seperti kereta asli */
