@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id),cv=$('c'),XM=cv.getContext('2d',{alpha:false});let x=XM,OFFC=null,OFX=null,LIMX=null,HXV=null,WARM=0,HC=Object.create(null),QCAP=1.5,QMIN=1,LNC=0,slowN=0,QL=0,QLt=0,QLfl=0,QLup=-999,fastN=0,LQF=0,UEFF=0,QLV=[{cap:2.5,os:2.5,lq:0},{cap:2,os:2,lq:1},{cap:1.5,os:1.5,lq:1},{cap:1.25,os:1.25,lq:1}];
-let HXF=.8;const SP=1100,TSC=1.18,LANEY=30,WLEN=130,
+let HXF=.8,CAMM=0,CPAN=0,CPANc=0,CZc=0;const SP=1100,TSC=1.18,LANEY=30,WLEN=130,
 TSTY=[{h:['#8fb56c','#5f8c49','#3a5834'],b:['#2e7d32','#3f9a3f'],bd:'#0d47a1',lamp:'#ffe9a8'},
  {h:['#7fae8c','#4f8a63','#2f5a45'],b:['#2f6f4a','#4c9a6a'],bd:'#1b5e20',lamp:'#ffe9a8'},
  {h:['#a9a38f','#7d7765','#4c4638'],b:['#8b8570','#a39d88'],bd:'#e65100',lamp:'#e8f4ff'},
@@ -111,7 +111,7 @@ QL=(S.gq|0)==2?3:0;addEventListener('resize',rs);rs();
 function toast(m){const e=$('toast');e.textContent=m;e.classList.remove('sh');void e.offsetWidth;e.classList.add('sh')}
 /* screens */
 function show(id){document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id==id))}
-function hud(on){for(const k in HC)delete HC[k];HXV=null;LIMX=null;WARM=45;$('hud').classList.toggle('on',on);$('ctl').classList.toggle('on',on)}
+function hud(on){CPAN=0;CPANc=0;for(const k in HC)delete HC[k];HXV=null;LIMX=null;WARM=45;$('hud').classList.toggle('on',on);$('ctl').classList.toggle('on',on)}
 function toMenu(){hornOff();sayStop();S.hi=Math.max(S.hi,Math.floor(G.sc||0));sv();G={m:'menu',pos:0,v:10,r:{st:[],sg:[],cx:[]},pf:[],lp:0,lv:1,sc:0,sf:100,cg:0};hud(0);$('mi').textContent='🪙 '+S.coin+'  •  🏆 Skor Tertinggi '+S.hi+'  •  🗺 '+MD().nm;show('menu')}
 /* level */
 const STD=8000; /* jarak antar stasiun (meter) */
@@ -173,7 +173,7 @@ function phys(dt,t,mv,N){const kb=G.kb>0,mve=mv*(kb?1.25:1);
  if(G.ov)G.sc=Math.max(0,G.sc-dt*15*G.lv*DF[S.df]);
  if(kmh>L+25){if(!G.dg)toast('⚠ TERLALU CEPAT!');G.dg+=dt;G.sc=Math.max(0,G.sc-dt*60*DF[S.df])}else G.dg=Math.max(0,G.dg-dt*2);
  G.sc+=G.v*dt*.1*G.lv;G.dk=(G.dk||0)+G.v*dt;if(G.dk>=100){G.dk-=100;G.sc+=50;S.coin+=50;G.cg+=50;(G.fx=G.fx||[]).push({t:tm});tone(1300,.09,'sine',.06);sv()}
- weselStep();const s=G.r.st[G.ni],len=trLw(t)/3.67;evStep(dt,s);
+ weselStep();const s=G.r.st[G.ni],len=trLw(t)/3.67;evStep(dt,s);obstStep(dt,len);
  if(G.ni>=G.r.st.length-1)more(G.r,3);
  if(xing(dt,len))return;
  if(s&&G.dw<=0){
@@ -978,11 +978,21 @@ function endShear(cam,P,Ec){Ec=Ec||0;x=XM;const d=DPRv,cw=cv.width,ch=cv.height,
   a=b}
  x.setTransform(d,0,0,d,0,0)}
 /* kamera menyesuaikan panjang kereta: ekor kereta berhenti tepat di sisi kanan tuas REM (tidak lewat) */
-function camScale(){const hx=W*HXF,tl=trLw(TR[S.sel])*u;if(LIMX==null&&WARM%20==0){const e=document.getElementById('lb');if(e){const r=e.getBoundingClientRect();if(r.width>0)LIMX=r.right+10}}
+function camFit(){const hx=W*hxAuto(),tl=trLw(TR[S.sel])*u;if(LIMX==null&&WARM%20==0){const e=document.getElementById('lb');if(e){const r=e.getBoundingClientRect();if(r.width>0)LIMX=r.right+10}}
  const lim=LIMX==null?120:LIMX;return Math.max(.12,Math.min(1,(hx-lim)/tl))}
+/* mode kamera: 0 = fokus rangkaian (seluruh kereta muat di layar), 1 = fokus loko (dekat, bisa digeser untuk melihat gerbong) */
+const CAMZ=1.12;
+function camScale(){return CZc||camFit()}
+function camMaxPan(){const lim=LIMX==null?120:LIMX,tl=trLw(TR[S.sel])*u*CAMZ;return Math.max(0,lim+tl-W*hxAuto())}
+function camAnim(){const dt=dtS||.0167,tz=CAMM?CAMZ:camFit();CZc=CZc?CZc+(tz-CZc)*Math.min(1,dt*7):tz;CPAN=Math.max(0,Math.min(CPAN,camMaxPan()));
+ CPANc+=((CAMM?CPAN:0)-CPANc)*Math.min(1,dt*9);if(!CAMM&&CPANc<.3)CPANc=0;camUI()}
+function setCam(m){CAMM=m;if(!m)CPAN=0;camUI(1);toast(m?'🎥 Fokus LOKO — geser layar untuk melihat gerbong':'🎥 Fokus RANGKAIAN')}
+function camUI(hint){const b=$('camb'),h=$('camh'),sl=$('camsl');if(!b)return;b.textContent=CAMM?'🎥 FOKUS: LOKO':'🎥 FOKUS: RANGKAIAN';
+ if(hint)CAMH=tm+4;h.style.opacity=CAMM&&tm<CAMH?1:0;sl.style.opacity=CAMM?.85:0;if(CAMM){const mx=camMaxPan()||1;$('camk').style.left=(CPAN/mx*100)+'%'}}
+let CAMH=0;
 /* kamera: moncong lokomotif maju mendekati tuas GAS (berhenti 40px sebelum tuas gas; ekor 10px di kanan tuas rem) */
 function hxAuto(){if(HXV!=null)return HXV;if(WARM%20)return .8;const e=document.getElementById('lt2');if(e&&W>0){const r=e.getBoundingClientRect();if(r.width>0)return HXV=Math.max(.8,Math.min(.95,(r.left-40)/W))}return .8}
-function draw(){HXF=hxAuto();const u0=u;if(ck!=CKS())buildCaches();u=u0*camScale();UEFF=u;try{draw0()}finally{u=u0}}
+function draw(){camAnim();HXF=hxAuto()+CPANc/W;const u0=u;if(ck!=CKS())buildCaches();u=u0*camScale();UEFF=u;try{draw0()}finally{u=u0}}
 function draw0(){
  const t=TR[S.sel],gy=H*.72,P=3.67*u,cam=G.pos*P-W*HXF,hx=W*HXF,LF=laneF(),fw=floodW(G.pos),bw=biomeW(G.pos),wF=bw[1],wC=bw[2],w0=bw[0],td=TD(),el=t.k=='krl'||t.k=='mrt'||t.k=='bullet';
  hillZones();if(ck!=CKS())buildCaches();x.drawImage(BG,0,0,W,gy+2);let g;
@@ -1008,7 +1018,7 @@ function draw0(){
  brgWater(gy,P,cam);hwyRoad(gy,cam);brgHwy(gy,P,cam);crRoad(gy,P,cam);brgDeck(gy,P,cam);if(V25())track25(gy,cam,hx);else{x.fillStyle='#3e2a20';for(let X=-(cam%(14*u));X<W;X+=14*u)x.fillRect(X,gy,9*u,6*u)}x.fillStyle='#455a64';x.fillRect(0,gy+2*u,W,3*u);x.fillStyle='#e3e8eb';x.fillRect(0,gy,W,2.5*u);x.fillStyle='rgba(255,255,255,.18)';x.fillRect(0,gy+.4*u,W,.7*u);x.fillStyle='rgba(180,180,180,.45)';for(let i=0;i<70;i++)x.fillRect((((hs(i+11)*W*2-cam)%W)+W)%W,gy+6*u+hs(i+3)*12*u,1.8*u,1.2*u);
  if(WXV()==2){const fk=((gy+u*1e3)|0)+'_'+H;if(!FOGG||FOGG.k!=fk){const f2=x.createLinearGradient(0,gy-220*u,0,gy+30*u);f2.addColorStop(0,'rgba(225,230,235,.75)');f2.addColorStop(1,'rgba(225,230,235,.25)');FOGG={k:fk,g:f2}}x.fillStyle=FOGG.g;x.fillRect(0,0,W,gy+30*u)}
  const bob=0;
- if(V25())shadow25(gy,hx,trLw(t)*u,LF);weselDraw(gy,P,cam);aiTrains(gy,P,cam);LNC=P;drawTrain(x,t,hx,gy,u*TSC,td==2);LNC=0;if(fw>.02)floodDraw(gy,fw,hx,cam);if(G.kb>0)kobong(hx,gy-LF*LANEY*u,t);
+ if(V25())shadow25(gy,hx,trLw(t)*u,LF);weselDraw(gy,P,cam);obstDraw(gy,P,cam);aiTrains(gy,P,cam);LNC=P;drawTrain(x,t,hx,gy,u*TSC,td==2);LNC=0;if(fw>.02)floodDraw(gy,fw,hx,cam);if(G.kb>0)kobong(hx,gy-LF*LANEY*u,t);
  G.fx=(G.fx||[]).filter(f=>tm-f.t<1.2);G.fx.forEach(f=>{const ag=tm-f.t;x.globalAlpha=1-ag/1.2;x.fillStyle="#ffd23f";x.strokeStyle="#000";x.lineWidth=3*u;x.font="bold "+17*u+"px sans-serif";x.textAlign="center";x.strokeText("+50 🪙",hx-60*u,gy-100*u-ag*45*u);x.fillText("+50 🪙",hx-60*u,gy-100*u-ag*45*u);x.globalAlpha=1});
  G.pf.forEach(p=>{if(p.a>=0)puff(p.x*P-cam,gy-LF*LANEY*u-(p.by||52)*u*TSC-p.a*40*u,(6+p.a*10)*u,.6-p.a*.3,p.cl)});
  strFront(gy,P,cam);crFront(gy,P,cam);G.r.st.forEach(s=>stFront(s,s.x*P-cam,gy,P,cam));
@@ -1078,7 +1088,7 @@ function strucs(r,a,b){r.sc=r.sc||[];const tk=[];
         x0=a+350+Math.random()*Math.max(1,b-a-1450-w);
   if(x0+w>b-1100)continue;if(tk.some(q=>x0-70<q[1]&&x0+w+70>q[0]))continue;
   tk.push([x0,x0+w]);r.sg=r.sg.filter(s=>s.x<x0-40||s.x>x0+w+40);const ky=ty=='tun'?'ti':'bi';r[ky]=((r[ky]==null?-1:r[ky])+1+(Math.random()*5|0))%6;r.sc.push({k:ty,x:x0,w:Math.round(w),sy:r[ky],nm:(ty=='tun'?M.tn:M.bn)[Math.random()*8|0]});break}
- floodZones(r,a,b,tk)}
+ floodZones(r,a,b,tk);obstZones(r,a,b,tk)}
 
 /* ---------- status untuk suara (di dalam terowongan / di atas jembatan) + info layar ---------- */
 function envState(len){let tn=0,br=0;
@@ -1687,3 +1697,87 @@ function dtBtn(){const b=$('bd');if(!b)return;const t=TR[S.sel],ok=t.k=='loco'||
 if($('bd'))on('bd',()=>{const t=TR[S.sel];if(!(t.k=='loco'||t.k=='steam')){toast('Double traksi hanya untuk kereta berlokomotif');return}
  if(!(G.v<.5&&atSt())){toast('Berhenti di stasiun dulu untuk memasang/melepas lokomotif kedua');return}
  S.dt^=1;sv();dtBtn();toast(S.dt?'🚂🚂 Double traksi AKTIF: 2 lokomotif + 13 gerbong':'🚂 Kembali ke 1 lokomotif')});
+
+/* ---------- RINTANGAN DI REL ----------
+   kcl = kecelakaan (truk terguling + polisi & ambulans), pht = pohon tumbang, lgs = longsor, hwn = kerbau di rel.
+   Rambu batas kecepatan rendah dipasang sebelum rintangan. Berhenti sebelum rintangan -> petugas membersihkan (tunggu)
+   -> bonus. Hewan: tahan KLAKSON. Bila terlanjur menabrak: denda skor, kereta berhenti, lalu dibersihkan. */
+const OBN={kcl:'kecelakaan',pht:'pohon tumbang',lgs:'longsor',hwn:'kerbau di rel'},OBW={kcl:96,pht:74,lgs:84,hwn:64},OBT={kcl:9,pht:6,lgs:8,hwn:3};
+function obstZones(r,a,b,tk){if(Math.random()>.8)return;const n=1+(Math.random()<.4?1:0);
+ for(let q=0;q<n;q++)for(let k=0;k<24;k++){const kd=['kcl','pht','lgs','hwn'][Math.random()*4|0],w=OBW[kd],x0=a+700+Math.random()*Math.max(1,b-a-2300);
+  if(x0+w>b-1300)continue;if(tk.some(z=>x0-360<z[1]&&x0+w+200>z[0]))continue;
+  tk.push([x0,x0+w]);(r.ob=r.ob||[]).push({x:Math.round(x0),w,k:kd,st:0,t:0,hh:0,sd:Math.random()*9});
+  let pv=lq(90);r.sg.forEach(z=>{if(z.x<=x0+w+60)pv=z.l});r.sg=r.sg.filter(z=>z.x<x0-350||z.x>x0+w+60);r.sg.push({x:x0-350,l:lq(40)},{x:x0+w+60,l:pv});r.sg.sort((p,q)=>p.x-q.x);break}}
+function obstStep(dt,len){const L=G.r&&G.r.ob;if(!L)return;
+ for(const o of L){if(o.st==3){o.t+=dt;continue}
+  const d=o.x-G.pos;if(d>1000||G.pos-len>o.x+o.w+40)continue;
+  if(o.st==0){
+   if(d<850&&!o.w){o.w=1;toast('⚠ Rintangan di depan: '+OBN[o.k]+'! Kurangi kecepatan')}
+   if(o.k=='kcl'&&d>0&&d<560){o.sn=(o.sn||0)-dt;if(o.sn<=0){o.sn=.55;tone(Math.floor(tm*1.8)%2?840:640,.26,'sawtooth',.028)}}
+   if(o.k=='hwn'){if(d>0&&d<320&&HD)o.hh+=dt;else o.hh=Math.max(0,o.hh-dt*.5);
+    if(o.hh>1.3){o.st=3;o.t=0;G.sc+=150*G.lv;toast('🐃 Kerbau menyingkir! +'+150*G.lv)}
+    else if(G.v<.4&&d>2&&d<200&&!o.hn){o.hn=1;toast('📯 Tahan KLAKSON agar kerbau menyingkir')}}
+   else if(G.v<.4&&d>2&&d<190){o.st=1;o.t=0;toast('🚨 Petugas membersihkan jalur… mohon tunggu')}
+   if(o.st==0&&d<=2){o.st=2;o.t=0;G.sc=Math.max(0,G.sc-500*G.lv);G.v=0;G.pos=o.x-2.4;toast('💥 MENABRAK '+OBN[o.k].toUpperCase()+'! -'+500*G.lv);bad()}}
+  else if(o.st==1){o.t+=dt;G.v=0;if(o.t>=OBT[o.k]){o.st=3;o.t=0;G.sc+=200*G.lv;S.coin+=300;G.cg+=300;toast('✅ Jalur aman! +'+200*G.lv+' • +300 🪙');ding()}}
+  else if(o.st==2){o.t+=dt;G.v=0;G.pos=Math.min(G.pos,o.x-2.4);if(o.t>=OBT[o.k]+3){o.st=3;o.t=0;toast('✅ Jalur sudah dibersihkan')}}}}
+/* gambar (asal = tepi depan rintangan, memanjang ke kanan) */
+function obstDraw(gy,P,cam){const L=G.r&&G.r.ob;if(!L)return;const k=u*TSC;
+ for(const o of L){const X=o.x*P-cam,wd=o.w*k+160*k;if(X>W+140||X+wd<-140)continue;if(o.st==3&&o.t>1.8)continue;const al=o.st==3?1-o.t/1.8:1;
+  x.save();x.translate(X,gy);x.scale(k,k);x.globalAlpha=al;
+  /* lampu peringatan merah berkedip di sisi datang */
+  {const on=Math.floor(tm*2.4+o.sd)%2;x.fillStyle='#37474f';x.fillRect(-92,-30,1.6,30);x.fillStyle='#fdd835';x.beginPath();x.moveTo(-92.8,-44);x.lineTo(-84,-30);x.lineTo(-101.6,-30);x.closePath();x.fill();x.fillStyle='#212121';x.fillRect(-93,-41,2,6);x.fillRect(-93,-33,2,2);
+   x.fillStyle=on?'#ff1744':'#7f1d1d';x.beginPath();x.arc(-92,-48,3,0,7);x.fill();if(on){x.fillStyle='rgba(255,23,68,.28)';x.beginPath();x.arc(-92,-48,10,0,7);x.fill()}}
+  if(o.k=='kcl')obKcl(o);else if(o.k=='pht')obPht(o);else if(o.k=='lgs')obLgs(o);else obHwn(o);
+  x.restore()}}
+function obCone(X,s){x.fillStyle='#ff6d00';x.beginPath();x.moveTo(X,-9*s);x.lineTo(X+3*s,0);x.lineTo(X-3*s,0);x.closePath();x.fill();x.fillStyle='#fff';x.fillRect(X-1.7*s,-5.2*s,3.4*s,1.4*s)}
+function obMan(X,col,wave){x.fillStyle='#263238';x.fillRect(X-2,-10,1.6,10);x.fillRect(X+.4,-10,1.6,10);x.fillStyle=col;x.fillRect(X-2.6,-20,5.2,10);x.fillStyle='#ffcc80';x.beginPath();x.arc(X,-23,2.6,0,7);x.fill();x.fillStyle=col==='#ffeb3b'?'#f57f17':'#1a237e';x.fillRect(X-3,-26.4,6,2);
+ x.strokeStyle=col;x.lineWidth=1.6;x.beginPath();x.moveTo(X+2.4,-18);x.lineTo(X+6,-22-(wave?Math.sin(tm*8)*3:0));x.stroke();if(wave){x.fillStyle='#ff1744';x.fillRect(X+5,-24-Math.sin(tm*8)*3,3,1.6)}}
+function obKcl(o){
+ x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,-1.4,100,2.8);
+ /* truk terguling melintang di atas rel */
+ x.save();x.translate(18,-1);x.rotate(-.34);x.fillStyle='#455a64';x.fillRect(0,-27,46,27);x.fillStyle='#607d8b';x.fillRect(0,-27,46,3);x.fillStyle='rgba(0,0,0,.25)';for(let i=0;i<5;i++)x.fillRect(5+i*8.4,-22,1.2,17);
+  x.fillStyle='#e65100';x.fillRect(46,-21,19,21);x.fillStyle='#ff9e40';x.fillRect(46,-21,19,3);x.fillStyle='#81d4fa';x.fillRect(58,-17,6,8);x.fillStyle='#1b1b1b';x.fillRect(46,-1,19,2);
+  x.fillStyle='#212121';[8,22,56].forEach(w=>{x.beginPath();x.arc(w,3,5,0,7);x.fill();x.fillStyle='#9e9e9e';x.beginPath();x.arc(w,3,2,0,7);x.fill();x.fillStyle='#212121'});x.restore();
+ /* serpihan & asap */
+ x.fillStyle='#78909c';[[4,-2,3],[10,-1,2],[64,-1,2.4],[72,-2,3]].forEach(q=>x.fillRect(q[0],q[1]-q[2],q[2]*1.6,q[2]));
+ for(let i=0;i<5;i++){const a=((tm*.5+i*.2+o.sd)%1),sz=5+a*13;x.fillStyle='rgba(60,60,60,'+(.5*(1-a))+')';x.beginPath();x.arc(52+Math.sin(a*6+i)*5,-26-a*50,sz,0,7);x.fill()}
+ /* mobil polisi */
+ {const px=78;x.fillStyle='#fafafa';x.fillRect(px,-12,28,8);x.fillStyle='#1565c0';x.fillRect(px,-8,28,3.4);x.fillStyle='#fafafa';x.fillRect(px+6,-18,15,7);x.fillStyle='#4fc3f7';x.fillRect(px+8,-17,5,5);x.fillRect(px+14,-17,5,5);
+  x.fillStyle='#212121';[px+6,px+22].forEach(w=>{x.beginPath();x.arc(w,-3.4,3.6,0,7);x.fill()});const on=Math.floor(tm*5+o.sd)%2;x.fillStyle=on?'#ff1744':'#2979ff';x.fillRect(px+8,-20,5,2.4);x.fillStyle=on?'#2979ff':'#ff1744';x.fillRect(px+13,-20,5,2.4);
+  x.fillStyle=on?'rgba(255,23,68,.3)':'rgba(41,121,255,.3)';x.beginPath();x.arc(px+13,-19,13,0,7);x.fill()}
+ /* ambulans */
+ {const px=112;x.fillStyle='#fafafa';x.fillRect(px,-19,30,15);x.fillStyle='#e53935';x.fillRect(px,-9,30,2);x.fillRect(px+10,-16,2.6,8);x.fillRect(px+7.6,-13.2,7.4,2.6);x.fillStyle='#4fc3f7';x.fillRect(px+22,-17,6,6);x.fillStyle='#212121';[px+6,px+23].forEach(w=>{x.beginPath();x.arc(w,-3.4,3.6,0,7);x.fill()});x.fillStyle=Math.floor(tm*5+o.sd+1)%2?'#ff1744':'#ffcdd2';x.fillRect(px+3,-21,6,2.4)}
+ obCone(-6,1);obCone(70,1);obCone(104,1);obCone(144,1);obMan(48,'#ffeb3b',1);obMan(70,'#ffeb3b',0)}
+function obPht(o){
+ x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,-1.2,76,2.4);
+ x.save();x.translate(0,-9);x.rotate(.05);x.fillStyle='#4e342e';x.fillRect(0,-5,72,11);x.fillStyle='#6d4c41';x.fillRect(0,-5,72,3);x.fillStyle='rgba(0,0,0,.25)';for(let i=0;i<7;i++)x.fillRect(6+i*9.6,-3,1.2,8);
+ x.fillStyle='#d7a86e';x.beginPath();x.ellipse(72,.5,3,5.5,0,0,7);x.fill();x.strokeStyle='#8d6e63';x.lineWidth=1;x.beginPath();x.ellipse(72,.5,1.6,3,0,0,7);x.stroke();x.restore();
+ [[8,-18,10],[22,-20,13],[40,-18,11],[56,-21,12],[68,-17,9]].forEach((q,i)=>{x.fillStyle=i%2?'#2e7d32':'#388e3c';x.beginPath();x.arc(q[0],q[1],q[2],0,7);x.fill()});x.fillStyle='#1b5e20';[[16,-24,6],[48,-26,7]].forEach(q=>{x.beginPath();x.arc(q[0],q[1],q[2],0,7);x.fill()});
+ x.fillStyle='#795548';x.fillRect(-4,-8,6,8);obCone(80,1);obCone(-10,1);obMan(88,'#ff6f00',0)}
+function obLgs(o){
+ x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,-1.2,86,2.4);
+ x.fillStyle='#6d4c41';x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(10,-14,24,-30);x.quadraticCurveTo(42,-42,58,-28);x.quadraticCurveTo(72,-14,86,0);x.closePath();x.fill();
+ x.fillStyle='#8d6e63';x.beginPath();x.moveTo(8,0);x.quadraticCurveTo(20,-18,34,-30);x.quadraticCurveTo(48,-34,60,-22);x.quadraticCurveTo(70,-12,76,0);x.closePath();x.fill();
+ [[14,-5,5],[28,-9,6.4],[44,-18,5.6],[60,-8,6],[70,-4,4.4],[36,-26,4.6]].forEach((q,i)=>{x.fillStyle=i%2?'#78909c':'#546e7a';x.beginPath();x.arc(q[0],q[1],q[2],0,7);x.fill();x.fillStyle='rgba(255,255,255,.18)';x.fillRect(q[0]-q[2]*.5,q[1]-q[2]*.7,q[2]*.8,q[2]*.4)});
+ x.fillStyle='#5d4037';x.beginPath();x.arc(88,-3,5,0,7);x.fill();
+ for(let i=0;i<4;i++){const a=((tm*.9+i*.27+o.sd)%1);x.fillStyle='#795548';x.fillRect(30+i*9+Math.sin(i*3)*5,-34+a*32,2.4,2.4)}
+ x.strokeStyle='#ff6d00';x.lineWidth=1.4;x.setLineDash([3,3]);x.beginPath();x.moveTo(-4,-12);x.lineTo(90,-14);x.stroke();x.setLineDash([]);obCone(-8,1);obCone(96,1);obMan(104,'#ff6f00',0)}
+function obHwn(o){
+ x.fillStyle='rgba(0,0,0,.22)';x.fillRect(0,-1.2,70,2.4);
+ [[6,1],[30,.92],[52,1.05]].forEach((q,i)=>{x.save();x.translate(q[0],0);x.scale(q[1],q[1]);const gr=Math.sin(tm*1.6+i*2+o.sd)>.2?1:0;
+  x.fillStyle='#37474f';x.fillRect(5,-8,2.6,8);x.fillRect(13,-8,2.6,8);x.fillRect(22,-8,2.6,8);x.fillRect(28,-8,2.6,8);
+  x.fillStyle='#546e7a';x.beginPath();x.ellipse(18,-15,15,8.6,0,0,7);x.fill();x.fillStyle='#455a64';x.beginPath();x.ellipse(18,-12,13,4.6,0,0,7);x.fill();
+  x.fillStyle='#546e7a';x.beginPath();x.ellipse(34,gr?-5:-18,6.4,4.6,gr?.5:-.25,0,7);x.fill();x.strokeStyle='#cfd8dc';x.lineWidth=1.8;x.beginPath();x.moveTo(36,gr?-8:-21);x.quadraticCurveTo(43,gr?-11:-26,38,gr?-13:-27);x.stroke();
+  x.fillStyle='#212121';x.fillRect(37,gr?-6:-19,1.6,1.6);x.strokeStyle='#546e7a';x.lineWidth=1.8;x.beginPath();x.moveTo(3,-18);x.quadraticCurveTo(-3,-14+Math.sin(tm*3+i)*3,-1,-7);x.stroke();x.restore()});
+ obMan(74,'#43a047',0);x.strokeStyle='#8d6e63';x.lineWidth=1.2;x.beginPath();x.moveTo(78,-18);x.lineTo(84,-1);x.stroke()}
+
+/* ---------- tombol & geser kamera ---------- */
+{const b=document.createElement('button');b.className='b bl sm';b.id='camb';b.textContent='🎥 FOKUS: RANGKAIAN';$('topr').appendChild(b);b.addEventListener('click',()=>{au();setCam(CAMM?0:1)});
+ const h=document.createElement('div');h.id='camh';h.textContent='↔ Geser layar ke kiri / kanan untuk melihat gerbong';h.style.cssText='position:absolute;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:6px 14px;border-radius:20px;background:rgba(15,30,50,.78);color:#fff;font:800 clamp(12px,2.6vw,16px) system-ui,sans-serif;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap;z-index:6';$('hud').appendChild(h);
+ const sl=document.createElement('div');sl.id='camsl';sl.style.cssText='position:absolute;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(34vw,220px);height:8px;border-radius:6px;background:rgba(255,255,255,.28);opacity:0;transition:opacity .4s;pointer-events:none;z-index:6';sl.innerHTML='<i id="camk" style="position:absolute;top:-3px;width:16px;height:14px;margin-left:-8px;border-radius:5px;background:#ffd54f;box-shadow:0 1px 4px rgba(0,0,0,.5)"></i>';$('hud').appendChild(sl);
+ let dg=null;cv.style.touchAction='none';document.documentElement.style.touchAction='none';
+ addEventListener('pointerdown',e=>{if(G.m!='play'||!CAMM||e.button>0)return;if(e.target.closest&&e.target.closest('button,.lvw,.lvl,.scr,.ctl'))return;dg={x:e.clientX,p:CPAN,id:e.pointerId}});
+ addEventListener('pointermove',e=>{if(!dg||e.pointerId!==dg.id)return;CPAN=Math.max(0,Math.min(camMaxPan(),dg.p+(e.clientX-dg.x)))});
+ const up=e=>{if(dg&&e.pointerId===dg.id)dg=null};addEventListener('pointerup',up);addEventListener('pointercancel',up);
+ addEventListener('keydown',e=>{if(G.m!='play'||e.repeat)return;if(e.code=='KeyC')setCam(CAMM?0:1);else if(CAMM&&e.code=='Comma')CPAN=Math.max(0,CPAN-90);else if(CAMM&&e.code=='Period')CPAN=Math.min(camMaxPan(),CPAN+90);else if(CAMM&&e.code=='Home')CPAN=0})}
