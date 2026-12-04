@@ -1402,9 +1402,9 @@ function weselDraw(gy,P,cam){const LY=LANEY*u,yl=k=>gy-k*LY,sm=q=>q*q*(3-2*q),
  for(const s of G.r.st){if(s.wx<-1e8)continue;const X0=s.wx*P-cam,X1=X0+WLEN*P,X2=s.ex*P-cam,X3=X2+WLEN*P;if(X3<-60||X0>W+60)continue;
   const sx=s.x*P-cam,ex1=sx+SP*P;
   /* 3 jalur tambahan (jalur 2,3,4) di atas jalur utama: terbuka mengipas dari wesel masuk lalu menyatu lagi di wesel keluar */
-  for(let k=3;k>=1;k--){ra(X1,X2,k);cv(X0,X1,0,k);cv(X2,X3,k,0)}
+  for(let k=1;k>=1;k--){ra(X1,X2,k);cv(X0,X1,0,k);cv(X2,X3,k,0)}
   /* persilangan sebelum & sesudah peron */
-  const LX=70*P;[[-330,2],[-240,1],[-150,0]].forEach(q=>xo(sx+q[0]*P,sx+q[0]*P+LX,q[1]));[[45,0],[135,1],[225,2]].forEach(q=>xo(ex1+q[0]*P,ex1+q[0]*P+LX,q[1]));
+  const LX=70*P;[[-230,0],[-130,0]].forEach(q=>xo(sx+q[0]*P,sx+q[0]*P+LX,q[1]));[[50,0],[150,0]].forEach(q=>xo(ex1+q[0]*P,ex1+q[0]*P+LX,q[1]));
   const lx=X0-9*u;if(lx>-40&&lx<W+40){const c=['67,160,71','255,179,0','66,165,245','239,83,80'][s.ln|0];x.fillStyle='#455a64';x.fillRect(lx-.8*u,gy+3*u,1.6*u,8*u);x.fillStyle='#212121';x.fillRect(lx-3*u,gy-1.5*u,6*u,5*u);
    x.fillStyle='rgb('+c+')';x.beginPath();x.arc(lx,gy+1*u,1.8*u,0,7);x.fill();if(TD())puff(lx,gy+1*u,12*u,.5,c);
    x.fillStyle='#fff';x.font='bold '+3.6*u+'px sans-serif';x.textAlign='center';x.fillText('WESEL → JALUR '+((s.ln|0)+1),lx,gy-3*u)}}}
