@@ -78,3 +78,6 @@ h2{margin:0;font-size:clamp(26px,5vw,44px);text-shadow:0 3px 0 rgba(0,0,0,.4)}
 
 /* performa: HUD dipisah dari layout halaman, canvas dipromosikan ke layer GPU sendiri */
 #hud,#ctl{contain:layout style}
+
+/* peta rute kecil di atas layar gameplay */
+#mm{position:absolute;top:calc(110px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(300px,56vw);height:auto;aspect-ratio:260/46;background:rgba(10,20,50,.5);border-radius:12px;pointer-events:none}
