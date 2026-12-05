@@ -116,13 +116,31 @@ function toMenu(){hornOff();sayStop();S.hi=Math.max(S.hi,Math.floor(G.sc||0));sv
 /* level */
 const STD=8000; /* jarak antar stasiun (meter) */
 let EVP=false,EVR=null;
+/* ===== PETA KECIL (rute di atas layar): stasiun berhenti/dilewati, terowongan, jembatan, posisi kereta ===== */
+let MMc=0;
+function drawMM(){const c=document.getElementById('mm');if(!c||!G.r)return;const q=c.getContext('2d'),w=260,h=46,a=G.pos-600,b=G.pos+STD*3,X=p=>8+(p-a)/(b-a)*(w-16),R=G.r;
+ q.setTransform(2,0,0,2,0,0);q.clearRect(0,0,w,h);q.lineCap='round';
+ q.strokeStyle='rgba(255,255,255,.3)';q.lineWidth=4;q.beginPath();q.moveTo(8,31);q.lineTo(w-8,31);q.stroke();
+ for(const z of R.sc||[]){if(z.x+z.w<a||z.x>b)continue;q.strokeStyle=z.k=='tun'?'#a1887f':'#4fc3f7';q.lineWidth=6;q.beginPath();q.moveTo(Math.max(8,X(z.x)),31);q.lineTo(Math.min(w-8,X(z.x+z.w)),31);q.stroke()}
+ const nx=nextSt();q.textAlign='center';q.font='bold 8px sans-serif';
+ for(const s of R.st){const m=s.x+SP/2;if(m<a||m>b)continue;const px=X(m);
+  if(s.skp){q.strokeStyle='rgba(255,255,255,.55)';q.lineWidth=1.4;q.beginPath();q.arc(px,31,3.2,0,7);q.stroke()}
+  else{const big=s.imp>=3;q.fillStyle=s.imp>=3?'#ffd54f':s.imp==2?'#ffffff':'#b3e5fc';q.beginPath();q.arc(px,31,big?6:4.8,0,7);q.fill();if(s===nx){q.strokeStyle='#69f0ae';q.lineWidth=2;q.beginPath();q.arc(px,31,8.5,0,7);q.stroke()}
+   q.fillStyle='#fff';q.fillText(s.nm.slice(0,9),Math.min(w-22,Math.max(22,px)),19)}}
+ const tx=X(G.pos);q.fillStyle='#ff5252';q.beginPath();q.moveTo(tx+6,31);q.lineTo(tx-4,25.5);q.lineTo(tx-4,36.5);q.closePath();q.fill();
+ q.fillStyle='rgba(255,255,255,.75)';q.font='7px sans-serif';q.textAlign='left';q.fillText('PETA RUTE',6,8);q.textAlign='right';q.fillText('● berhenti  ○ dilewati',w-6,8)}
 /* ===== KELAS KERETA & TINGKAT STASIUN =====
    Stasiun: 3 Besar (inti), 2 Bagus, 1 Biasa, 0 Halte. Kelas mahal (eksekutif/cepat) hanya singgah di Besar+Bagus,
    kelas menengah (bisnis) Besar+Bagus+sebagian Biasa, kelas bawah (ekonomi/komuter) Besar+Bagus+Biasa (Halte dilewati). */
-function trCls(t){const cr=carsOf(t),h=a=>cr.some(c=>a.includes(c));
- if(t.k=='bullet')return{nm:'Cepat Premium',tr:3};if(h(['tdu']))return{nm:'Tidur',tr:3};if(h(['pan']))return{nm:'Panoramic',tr:3};
+function clsOf(cr,t){const h=a=>cr.some(c=>a.includes(c));
+ if(t.k=='bullet')return{nm:'Cepat Premium',tr:3};if(h(['pan']))return{nm:'Panoramic',tr:3};if(h(['tdu']))return{nm:'Tidur',tr:3};
  if(h(['eks'])&&h(['eko']))return{nm:'Campuran Eksekutif dan Ekonomi',tr:2};if(h(['eks']))return{nm:'Eksekutif',tr:3};if(h(['bis']))return{nm:'Bisnis',tr:2};
  if(t.k=='mrt')return{nm:'Komuter',tr:1};if(h(['kay']))return{nm:'Wisata',tr:2};if(h(FR))return{nm:'Barang',tr:1};return{nm:'Ekonomi',tr:1}}
+/* kelas = yang tertinggi antara rancangan kereta (nama/harga/gerbong bawaan) dan rangkaian gerbong yang sedang dipasang */
+function trCls(t){const nm=t.n||'',base=clsOf(t.cars||[],t),cur=clsOf(carsOf(t),t);let c=cur.tr>base.tr?cur:base;
+ if(c.tr<3&&/argo|bima|taksaka|gajayana|turangga|lodaya|mutiara|bangunkarta|wilis|dwipangga|parahyangan|muria|sindoro|hijau khatulistiwa/i.test(nm))c={nm:'Eksekutif',tr:3};
+ else if(c.nm=='Ekonomi'&&t.k=='loco'&&!/lokal|penataran|kahuripan|harina|cikuray|supas/i.test(nm)&&(t.p||0)>=4000)c={nm:'Ekonomi Premium',tr:2};
+ return c}
 const IMPN=['Halte','Stasiun Biasa','Stasiun Bagus','Stasiun Besar'],stServes=(tr,s)=>tr>=3?s.imp>=2:tr==2?(s.imp>=2||(s.imp==1&&s.alt)):s.imp>=1,
  nsIdx=()=>{const R=G.r.st;let i=G.ni;while(R[i]&&R[i].skp)i++;return i},nextSt=()=>G.r.st[nsIdx()],destName=()=>{const l=MD().st;return l[l.length-1]},
  stopList=n=>G.r.st.slice(1).filter(q=>!q.skp).slice(0,n).map(q=>q.nm),
@@ -740,7 +758,7 @@ function stBack(s,px,gy,P){const w=SP*P;if(px>W||px+w<-50)return;if(s.cv=='u')re
  x.fillStyle=BD[pl];x.fillRect(cx-80*u,gy-74*u,160*u,22*u);x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(cx-80*u,gy-74*u,160*u,22*u);x.fillStyle='#fff';x.font='bold '+13*u+'px sans-serif';x.textAlign='center';x.fillText(s.nm.toUpperCase(),cx,gy-58*u);stExtra(s,px,gy,P,w,cx,pl,st)}
 /* ===== STASIUN TERTUTUP =====
    'h' = hall besar beratap kaca lengkung + rangka baja (menutup seluruh peron)
-   'v' = stasiun di bawah jalan layang (dek beton, pilar, kendaraan melintas di atas)
+   'v' = stasiun di bawah jalan layang (dek beton & pilar, tanpa kendaraan di atas)
    'u' = bawah tanah: memakai cangkang terowongan (tunBack/tunFront) dengan papan nama di dinding */
 function stSign(s,cx,gy,pl,top){x.fillStyle=BD[pl];x.fillRect(cx-80*u,gy-top*u,160*u,22*u);x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(cx-80*u,gy-top*u,160*u,22*u);x.fillStyle='#fff';x.font='bold '+13*u+'px sans-serif';x.textAlign='center';x.fillText(s.nm.toUpperCase(),cx,gy-(top-16)*u)}
 function stHall(s,px,gy,P,w){const pl=s.pal||0,cx=px+w*.5,nt=TD()==2,y0=gy-128*u,hgt=60*u;
@@ -768,7 +786,7 @@ function stViaduct(s,px,gy,P,w){const pl=s.pal||0,cx=px+w*.5,nt=TD()==2,yD=gy-14
  x.fillStyle='#8d9499';x.fillRect(px-14*u,yD,w+28*u,16*u);x.fillStyle='#b8bec2';x.fillRect(px-14*u,yD,w+28*u,3*u);x.fillStyle='#4a5258';x.fillRect(px-14*u,yD+13*u,w+28*u,3*u);
  x.fillStyle='#cfd3d6';x.fillRect(px-14*u,yD-9*u,w+28*u,2.4*u);for(let X=px;X<px+w;X+=18*u){if(X<-20||X>W+20)continue;x.fillRect(X,yD-9*u,2*u,9*u)}
  /* kendaraan melintas di atas */
- const ty=['bus','ang','trk','mtr','ang','bus'],n=Math.max(4,Math.round(w/(280*u)));for(let i=0;i<n;i++){const d=i%2?1:-1,sp=(26+i*7)*u,X=px+((((i*w/n)+d*tm*sp)%w)+w)%w;if(X<-60||X>W+60)continue;sveh(X,yD,u*.8,ty[i%6],PAL[(i*3+s.pal)%7],d)}
+ 
  /* lampu di bawah dek */
  for(let X=px+36*u;X<px+w;X+=72*u){if(X<-20||X>W+20)continue;x.fillStyle=nt?'#fff59d':'#e0e6ea';x.fillRect(X-8*u,yD+17*u,16*u,2.6*u);if(nt){x.save();x.globalCompositeOperation='lighter';const rg=x.createRadialGradient(X,yD+19*u,0,X,yD+19*u,44*u);rg.addColorStop(0,'rgba(255,235,160,.3)');rg.addColorStop(1,'rgba(255,235,160,0)');x.fillStyle=rg;x.fillRect(X-46*u,yD+17*u,92*u,70*u);x.restore()}}
  stSign(s,cx,gy,pl,84);x.fillStyle='#fff';x.font='bold '+7*u+'px sans-serif';x.textAlign='left';x.fillText('JALUR 1',px+w*.02,gy-78.5*u)}
@@ -1043,7 +1061,7 @@ function draw0(){
  if(G.m=='play'||G.m=='pause'){sm+=(G.v*3.6-sm)*.2;hT('sc',Math.floor(G.sc));hT('cn',S.coin);
   hT('lim',limAt(G.pos));hC('lim','ov',G.ov);const tl=Math.floor(G.ts||0);hT('tl','⏱ '+Math.floor(tl/60)+':'+String(tl%60).padStart(2,'0'));
   const s=nextSt();{const cw=nextCx(),ss=s?'🚉 '+s.nm+' · '+IMPN[s.imp|0]+' (JALUR '+((s.ln|0)+1)+') — '+Math.max(0,Math.round(s.x+SP-5-G.pos))+' m':'🚉 Selesai!';hT('nx',cw?'🚧 Perlintasan '+Math.round(cw.x-G.pos)+' m'+(cw.hn?' ✔':' — tahan KLAKSON!'):ss)}
-  hT('tt','GAS N'+th+(G.es==2?'':G.es==1?' (starter…)':' (mesin mati)')+(dtOn(t)?' • 🚂🚂 2 LOKO':''));hP('eg','disabled',G.es!=0);hP('gb','disabled',!canSwap());hS('gb','display',(t.k=='loco'||t.k=='steam')?'':'none');hP('ek','disabled',G.es!=2);hS('lt2','opacity',G.es==2?1:.4);hC('kobong','on',G.kb>0);if(G.kb>0)hT('kobong','🔥 KOBONG '+Math.ceil(G.kb)+' dtk');hT('tb',em?'DARURAT':'REM B'+bk);hS('kt','bottom',th/8*100+'%');hS('kb','bottom',(em?1:bk/5)*100+'%');gauge(effT(t))}}
+  hT('tt','GAS N'+th+(G.es==2?'':G.es==1?' (starter…)':' (mesin mati)')+(dtOn(t)?' • 🚂🚂 2 LOKO':''));hP('eg','disabled',G.es!=0);hP('gb','disabled',!canSwap());hS('gb','display',(t.k=='loco'||t.k=='steam')?'':'none');hP('ek','disabled',G.es!=2);hS('lt2','opacity',G.es==2?1:.4);hC('kobong','on',G.kb>0);if(G.kb>0)hT('kobong','🔥 KOBONG '+Math.ceil(G.kb)+' dtk');hT('tb',em?'DARURAT':'REM B'+bk);hS('kt','bottom',th/8*100+'%');hS('kb','bottom',(em?1:bk/5)*100+'%');gauge(effT(t));if((MMc=(MMc+1)%3)==0)drawMM()}}
 /* shop & settings */
 const bar=(l,f)=>`<div class="st"><span>${l}</span><i><u style="width:${Math.round(Math.min(1,f)*100)}%"></u></i></div>`;
 let ST=0;
@@ -1406,11 +1424,11 @@ function stnAudio(){const near=(G.m=='play'||G.m=='menu')?zoneF(G.pos):0;crowd(n
 function locoSay(){const t=TR[S.sel];if(t.k=='steam')return', ditarik lokomotif uap,';if(t.k!='loco'||!t.lv||!t.lv.no)return'';
  const dw=q=>q.replace(/\d/g,d=>['nol','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan'][d]+' ').replace(/\s+/g,' ').trim(),m=/^CC (\d{3})\s*(.*)$/.exec(t.lv.no);
  return m?', ditarik lokomotif C C '+dw(m[1])+(m[2]?', nomor '+dw(m[2]):'')+',':''}
-function arriveCue(s){s.arr=tm;airRel();
+function arriveCue(s){s.arr=tm;airRel();s.dly=0;s.imm=0;{const r=Math.random();if(G.dw0>=8){if(r<.3)s.dly=5+(Math.random()*6|0);else if(r<.55){s.imm=1;G.dw=G.dw0=11;s.dq=1}}}
  setTimeout(()=>{doorBeep(3);hiss(.5,.1,1800)},900);
- if(S.pa)setTimeout(()=>say('Perhatian. '+TR[S.sel].n+', kelas '+trCls(TR[S.sel]).nm+', tujuan akhir '+destName()+locoSay()+' telah tiba di stasiun '+s.nm+'. Periksa kembali barang bawaan Anda, dan hati-hati melangkah di celah antara kereta dan peron. Terima kasih.',1),700)}
+ if(S.pa)setTimeout(()=>say('Perhatian. '+TR[S.sel].n+', kelas '+trCls(TR[S.sel]).nm+', tujuan akhir '+destName()+locoSay()+' telah tiba di stasiun '+s.nm+'. '+(s.imm?'. Kereta ini langsung diberangkatkan. Penumpang yang akan naik dimohon segera masuk. Terima kasih.':'. Periksa kembali barang bawaan Anda, dan hati-hati melangkah di celah antara kereta dan peron. Terima kasih.'),1),700)}
 /* pengumuman pramugari sebelum berangkat */
-function departAnn(){if(!S.pa)return;const q=nextSt(),nx=q&&q.nm||'stasiun berikutnya',sk=G.r.st.slice(G.ni).findIndex(z=>!z.skp)>0;say('Perhatian. '+TR[S.sel].n+', kelas '+trCls(TR[S.sel]).nm+locoSay()+' tujuan akhir '+destName()+' akan segera berangkat. Perhentian berikutnya '+nx+(sk?', stasiun lainnya dilewati':'')+'. Harap penumpang segera naik. Terima kasih.',1)}
+function departAnn(){if(!S.pa)return;const s0=G.r.st[G.ni-1];if(s0&&s0.dly){const d=s0.dly,rs=['menunggu sinyal aman dari pusat pengendali perjalanan','menunggu persilangan dengan kereta lain','pemeriksaan akhir sarana kereta'][Math.random()*3|0];G.dw+=d;toast('⏳ Keterlambatan keberangkatan ± '+d+' detik');say('Perhatian. Mohon maaf, '+TR[S.sel].n+', kelas '+trCls(TR[S.sel]).nm+', tujuan akhir '+destName()+', mengalami keterlambatan keberangkatan sekitar '+d+' menit karena '+rs+'. Kami mohon penumpang tetap tenang di tempat. Terima kasih atas pengertiannya.',1);return}const q=nextSt(),nx=q&&q.nm||'stasiun berikutnya',sk=G.r.st.slice(G.ni).findIndex(z=>!z.skp)>0;say('Perhatian. '+TR[S.sel].n+', kelas '+trCls(TR[S.sel]).nm+locoSay()+' tujuan akhir '+destName()+' akan segera berangkat. Perhentian berikutnya '+nx+(sk?', stasiun lainnya dilewati':'')+'. Harap penumpang segera naik. Terima kasih.',1)}
 function welcomeAnn(){if(!S.pa||G.wel)return;G.wel=1;setTimeout(()=>say('Selamat datang di kereta api '+TR[S.sel].n+', kelas '+trCls(TR[S.sel]).nm+', tujuan akhir '+destName()+'. Kereta ini berhenti di '+stopList(3).join(', ')+'. Selamat menikmati perjalanan.'),900)}
 const dwellT=()=>S.pa&&S.snd&&window.speechSynthesis?20:3;
 /* aba-aba PPKA lewat radio ke masinis menjelang berangkat, lalu peluit & "berangkat" */
