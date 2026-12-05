@@ -117,7 +117,7 @@ function toMenu(){hornOff();sayStop();S.hi=Math.max(S.hi,Math.floor(G.sc||0));sv
 const STD=8000; /* jarak antar stasiun (meter) */
 let EVP=false,EVR=null;
 function more(r,n){const t=effT(TR[S.sel]),sc=Math.max(1,t.v/200),L=[90,120,160,200,250,300,350].map(lq);
- for(let k=0;k<n;k++){const i=r.st.length,p=r.st[i-1],mx=Math.min(1+Math.floor(i/3),6),pk=()=>L[Math.floor(Math.random()*(mx+1))],b=p.x+STD,a=p.x+SP+40,cvR=Math.random(),cvK=cvR<.16?'u':cvR<.3?'h':cvR<.42?'v':0;
+ for(let k=0;k<n;k++){const i=r.st.length,p=r.st[i-1],mx=Math.min(1+Math.floor(i/3),6),pk=()=>L[Math.floor(Math.random()*(mx+1))],b=p.x+STD,a=p.x+SP+40,cvR=Math.random(),cvK=cvR<.3?'h':cvR<.42?'v':0; /* stasiun bawah tanah (terowongan) tidak dipakai lagi: diganti hall tertutup 'h' */
   r.st.push({x:b,nm:MD().st[i%MD().st.length],done:0,sty:Math.random()*5|0,pal:Math.random()*5|0,ln:(EVP=i>=1)?0:(Math.random()*2|0),evp:EVP,cv:cvK,wx:b-560,ex:b+SP+350}); /* persilangan kereta berlaku di SEMUA stasiun (kereta Anda selalu masuk Jalur 1, lawan di Jalur 2) */
   /* stasiun tertutup: 'u' bawah tanah (cangkang terowongan), 'h' hall beratap kaca-baja, 'v' di bawah jalan layang */
   if(cvK=='u'){const sl=TSTY.map((q,j)=>q.gal?-1:j).filter(j=>j>=0);(r.sc=r.sc||[]).push({k:'tun',x:b-110,w:SP+220,sy:sl[Math.random()*sl.length|0],nm:MD().st[i%MD().st.length],stn:1})}
